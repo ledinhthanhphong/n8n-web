@@ -12,12 +12,13 @@ export const resourceController = {
   },
 
   async getAll(req, res) {
-    const query = { ...req.validatedQuery };
+    const query = req.validatedQuery;
 
-    // Drafts are only visible to admins.
-    if (req.user?.role !== USER_ROLE.ADMIN) query.status = RESOURCE_STATUS.PUBLISHED;
-
-    const data = await resourceService.getAll(query);
+    // Drafts and their counts are only visible to admins.
+    const data =
+      req.user?.role === USER_ROLE.ADMIN
+        ? await resourceService.getAllWithCounts(query)
+        : await resourceService.getAll({ ...query, status: RESOURCE_STATUS.PUBLISHED });
 
     return ApiResponse.OK(res, { message: RESOURCE_MESSAGES.GET_LIST_SUCCESS, data });
   },

@@ -1,118 +1,66 @@
-import { Box, Chip, TextField } from "@mui/material";
-import { getIn } from "formik";
 import { useState } from "react";
 import { X } from "lucide-react";
 
-const FormTagsInput = ({
-  id,
-  form,
-  placeholder = "Add tag...",
-  maxTags = 10,
-}) => {
+const FormTagsInput = ({ id, title, form, placeholder, maxTags }) => {
   const [input, setInput] = useState("");
+  const tags = form.values[id];
+  const isFull = tags.length >= maxTags;
 
-  const tags = getIn(form.values, id);
-
-  const addTag = (value) => {
-    const trimmed = value.trim();
-    if (!trimmed) return;
-    if (tags.includes(trimmed)) return;
-    if (tags.length >= maxTags) return;
-    form.setFieldValue(id, [...tags, trimmed]);
+  const commitInput = () => {
+    const tag = input.trim();
+    if (tag && !isFull && !tags.includes(tag)) form.setFieldValue(id, [...tags, tag]);
+    setInput("");
   };
 
-  const removeTag = (tagToDelete) => {
+  const removeTag = (removed) =>
     form.setFieldValue(
       id,
-      tags.filter((tag) => tag !== tagToDelete)
+      tags.filter((tag) => tag !== removed),
     );
-  };
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addTag(input);
-      setInput("");
-    }
-    if (e.key === "Backspace" && !input && tags.length > 0) {
-      removeTag(tags[tags.length - 1]);
+  const handleKeyDown = (event) => {
+    // Enter also confirms Vietnamese or Japanese input, which must not add a tag.
+    if (event.nativeEvent.isComposing) return;
+
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      commitInput();
+    } else if (event.key === "Backspace" && !input && tags.length > 0) {
+      removeTag(tags.at(-1));
     }
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: 46,
-        px: 1.2,
-        py: 0.8,
-        display: "flex",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: 2,
-        border: "1px solid #d6d6d6",
-        borderRadius: "8px",
-        bgcolor: "#fff",
-        "&:focus-within": {
-          borderColor: "#1976d2",
-        },
-      }}
-    >
-      {tags.map((tag) => (
-        <Chip
-          key={tag}
-          label={tag}
-          onDelete={() => removeTag(tag)}
-          deleteIcon={
-            <X
-              size={12}
-              strokeWidth={2.5}
-              style={{ color: "#888", marginRight: 4 }}
-            />
-          }
-          sx={{
-            height: 28,
-            borderRadius: "6px",
-            bgcolor: "#f0f0f0",
-            color: "#202020",
-            fontWeight: 500,
-            fontSize: 13,
-            "& .MuiChip-label": {
-              px: 1,
-            },
-            "& .MuiChip-deleteIcon": {
-              color: "#888",
-              ml: 0,
-            },
-          }}
+    <div className="tags-field">
+      <label className="quote-field__label" htmlFor={id}>
+        {title}
+      </label>
+      <div className="tags-field__control">
+        {tags.map((tag) => (
+          <span key={tag} className="tags-field__tag">
+            {tag}
+            <button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)}>
+              <X size={13} />
+            </button>
+          </span>
+        ))}
+        <input
+          id={id}
+          type="text"
+          value={input}
+          autoComplete="off"
+          placeholder={isFull ? "" : placeholder}
+          readOnly={isFull}
+          aria-describedby={`${id}-hint`}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={commitInput}
         />
-      ))}
-
-      <TextField
-        variant="standard"
-        placeholder={tags.length >= maxTags ? "" : placeholder}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        onKeyDown={handleKeyDown}
-        disabled={tags.length >= maxTags}
-        slotProps={{
-          input: {
-            disableUnderline: true,
-          },
-        }}
-        sx={{
-          flex: 1,
-          minWidth: 100,
-          "& input": {
-            fontSize: 14,
-            py: 0.4,
-            color: "#555",
-            "&::placeholder": {
-              color: "#aaa",
-            },
-          },
-        }}
-      />
-    </Box>
+      </div>
+      <p id={`${id}-hint`} className="tags-field__hint">
+        Press Enter or comma to add. {tags.length}/{maxTags} used.
+      </p>
+    </div>
   );
 };
 

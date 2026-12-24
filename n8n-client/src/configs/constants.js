@@ -47,6 +47,17 @@ export const STATUS = {
   PUBLISHED: "published",
 };
 
+export const STATUS_LABELS = {
+  [STATUS.PUBLISHED]: "Published",
+  [STATUS.DRAFT]: "Draft",
+};
+
+export const STATUS_TABS = [
+  { value: "", label: "All" },
+  { value: STATUS.PUBLISHED, label: "Published" },
+  { value: STATUS.DRAFT, label: "Draft" },
+];
+
 export const APP_STATE = {
   HOME: "HOME",
   USER: "USER",
@@ -91,6 +102,8 @@ export const RESOURCE_TYPES = [
 ];
 
 export const RESOURCE_PAGE_SIZE = 12;
+export const RESOURCE_ADMIN_PAGE_SIZE = 10;
+export const RESOURCE_MAX_TAGS = 10;
 
 export const RESOURCE_INITIAL_VALUES = {
   title: "",
@@ -548,17 +561,6 @@ export const USER_STATUS_TABS = [
 export const USER_PAGE_SIZE = 10;
 
 /* Articles */
-export const ARTICLE_STATUS_LABELS = {
-  [STATUS.PUBLISHED]: "Published",
-  [STATUS.DRAFT]: "Draft",
-};
-
-export const ARTICLE_STATUS_TABS = [
-  { value: "", label: "All" },
-  { value: STATUS.PUBLISHED, label: "Published" },
-  { value: STATUS.DRAFT, label: "Draft" },
-];
-
 export const ARTICLE_PAGE_SIZE = 10;
 
 /* image and workflow are the saved URLs; the _file fields hold newly picked files. */

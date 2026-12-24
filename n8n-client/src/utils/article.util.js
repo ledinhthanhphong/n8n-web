@@ -18,8 +18,6 @@ export const getFinalPrice = (price, discount) => {
   return (Number(price) || 0) * (1 - percent / 100);
 };
 
-export const getFileName = (url) => decodeURIComponent(url.split("/").pop());
-
 export const toArticleFormValues = (article) => ({
   ...Object.fromEntries(
     Object.entries(ARTICLE_INITIAL_VALUES).map(([key, fallback]) => [key, article[key] ?? fallback]),

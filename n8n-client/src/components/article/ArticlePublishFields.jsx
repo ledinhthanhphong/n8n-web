@@ -2,10 +2,10 @@ import { Switch } from "@mui/material";
 
 import { BADGE_OPTIONS, STATUS } from "../../configs/constants";
 import FormQuoteSelect from "../form/FormQuoteSelect";
-import ArticleFormSection from "./ArticleFormSection";
+import AdminFormSection from "../admin/AdminFormSection";
 
 const ArticlePublishFields = ({ form }) => (
-  <ArticleFormSection title="Publishing">
+  <AdminFormSection title="Publishing">
     <label className="admin-switch">
       <span>
         <strong>Published</strong>
@@ -28,7 +28,7 @@ const ArticlePublishFields = ({ form }) => (
     </label>
 
     <FormQuoteSelect id="badge" title="Badge" data={BADGE_OPTIONS} menuClassName="admin-menu" form={form} />
-  </ArticleFormSection>
+  </AdminFormSection>
 );
 
 export default ArticlePublishFields;

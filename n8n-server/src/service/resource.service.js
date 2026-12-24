@@ -55,6 +55,23 @@ export const resourceService = {
     };
   },
 
+  // The counts follow every filter except the status itself.
+  async getAllWithCounts(query) {
+    const { keyword, type, is_featured } = query;
+    const conditions = Object.fromEntries(
+      Object.entries({ type, is_featured }).filter(([, value]) => value !== undefined),
+    );
+    const filter = applySearch(conditions, keyword, RESOURCE_SEARCH_FIELDS);
+
+    const [list, all, published] = await Promise.all([
+      this.getAll(query),
+      Resource.countDocuments(filter),
+      Resource.countDocuments({ ...filter, status: RESOURCE_STATUS.PUBLISHED }),
+    ]);
+
+    return { ...list, counts: { all, published, draft: all - published } };
+  },
+
   async getPublishedStats() {
     const groups = await Resource.aggregate([
       { $match: { status: RESOURCE_STATUS.PUBLISHED } },

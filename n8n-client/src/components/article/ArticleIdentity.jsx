@@ -6,7 +6,7 @@ import { getOptimizedImage } from "../../utils/image.util";
 
 const ArticleIdentity = ({ article, link }) => (
   <div className="admin-identity">
-    <span className="article-thumb">
+    <span className="admin-thumb">
       {article.image ? <img src={getOptimizedImage(article.image, 160)} alt="" loading="lazy" /> : <Workflow size={18} />}
     </span>
     <div className="admin-identity__text">

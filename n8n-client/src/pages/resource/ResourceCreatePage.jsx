@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
 
+import resourceApi from "../../api/resource.api";
+import AdminHeader from "../../components/admin/AdminHeader";
 import ResourceForm from "../../components/resource/ResourceForm";
 import { RESOURCE_INITIAL_VALUES } from "../../configs/constants";
 import { ROUTES } from "../../configs/routes";
 import { showSuccess } from "../../utils/toast";
-
-import resourceApi from "../../api/resource.api";
 
 const ResourceCreatePage = () => {
   const navigate = useNavigate();
@@ -17,7 +17,15 @@ const ResourceCreatePage = () => {
   };
 
   return (
-    <ResourceForm initialValues={RESOURCE_INITIAL_VALUES} submitLabel="Create resource" onSubmit={handleSubmit} />
+    <div className="admin-page">
+      <AdminHeader title="New resource" />
+      <ResourceForm
+        initialValues={RESOURCE_INITIAL_VALUES}
+        submitLabel="Create resource"
+        cancelTo={ROUTES.RESOURCE.LIST}
+        onSubmit={handleSubmit}
+      />
+    </div>
   );
 };
 

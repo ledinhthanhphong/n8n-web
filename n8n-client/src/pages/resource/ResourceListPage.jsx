@@ -1,128 +1,125 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  Button,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from "@mui/material";
-import { Plus } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-
-import ButtonDelete from "../../components/common/ButtonDelete";
-import { ButtonEdit } from "../../components/common/ButtonEdit";
-import RouteBreadcrumbs from "../../components/common/RouteBreadcrumbs";
-import DialogDeleteAlert from "../../components/dialog/DialogDeleteAlert";
-import CustomPagination from "../../components/pagination/CustomPagination";
-import { ROUTES, ROUTES_GEN } from "../../configs/routes";
-import useAsyncData from "../../hooks/useAsyncData";
-import { getResourceType } from "../../utils/resource.util";
-import { showError, showSuccess } from "../../utils/toast";
-import { LoadingPage } from "../bases/LoadingPage";
+import { useCallback, useState } from "react";
+import { CircleAlert, Library, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import resourceApi from "../../api/resource.api";
+import AdminFilterBar from "../../components/admin/AdminFilterBar";
+import AdminHeader from "../../components/admin/AdminHeader";
+import AdminMessage from "../../components/admin/AdminMessage";
+import DialogDeleteAlert from "../../components/dialog/DialogDeleteAlert";
+import CustomPagination from "../../components/pagination/CustomPagination";
+import ResourceTable from "../../components/resource/ResourceTable";
+import { RESOURCE_ADMIN_PAGE_SIZE, STATUS_TABS } from "../../configs/constants";
+import { ROUTES } from "../../configs/routes";
+import useAsyncData from "../../hooks/useAsyncData";
+import useListFilters from "../../hooks/useListFilters";
+import { showError, showSuccess } from "../../utils/toast";
 
 const ResourceListPage = () => {
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1);
+  const {
+    type: status,
+    keyword,
+    page,
+    search,
+    hasFilters,
+    setType: setStatus,
+    setSearch,
+    setPage,
+    clearFilters,
+  } = useListFilters(STATUS_TABS, "status");
 
-  const [deleteId, setDeleteId] = useState(null);
+  const [deleteResource, setDeleteResource] = useState(null);
+  const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchResources = useCallback(async () => (await resourceApi.list({ page })).data, [page]);
+  const fetchResources = useCallback(
+    async () => (await resourceApi.list({ page, limit: RESOURCE_ADMIN_PAGE_SIZE, keyword, status })).data,
+    [page, keyword, status],
+  );
   const { data, error, loading, reload } = useAsyncData(fetchResources);
 
-  const items = data?.items ?? [];
+  const resources = data?.items;
   const pageCount = data?.pagination.total_pages ?? 1;
+  const isEmpty = resources?.length === 0;
 
-  useEffect(() => {
-    if (error) showError(error.message);
-  }, [error]);
+  const askDelete = (resource) => {
+    setDeleteResource(resource);
+    setConfirming(true);
+  };
 
-  const goToPage = (value) => setSearchParams({ page: String(value) });
+  const handleDelete = async () => {
+    setDeleting(true);
 
-  const handleConfirmDelete = async () => {
     try {
-      setDeleting(true);
-      await resourceApi.remove(deleteId);
-      showSuccess("Deleted successfully");
+      await resourceApi.remove(deleteResource._id);
+      showSuccess("Resource deleted successfully");
 
       // Deleting the only row of the last page would leave an empty page behind.
-      if (items.length === 1 && page > 1) goToPage(page - 1);
+      if (resources?.length === 1 && page > 1) setPage(page - 1);
       else reload();
     } catch (deleteError) {
       showError(deleteError?.message || "Delete failed");
     } finally {
       setDeleting(false);
-      setDeleteId(null);
+      setConfirming(false);
     }
   };
 
-  if (loading && !data) return <LoadingPage />;
-
   return (
-    <div className="resource-admin">
-      <div className="resource-admin__header">
-        <RouteBreadcrumbs />
-        <Button
-          variant="contained"
-          color="secondary"
-          startIcon={<Plus size={20} />}
-          onClick={() => navigate(ROUTES.RESOURCE.CREATE)}
-        >
-          CREATE
-        </Button>
-      </div>
+    <div className="admin-page">
+      <AdminHeader title="Resources">
+        <Link to={ROUTES.RESOURCE.CREATE} className="admin-btn admin-btn--primary">
+          <Plus size={17} />
+          New resource
+        </Link>
+      </AdminHeader>
 
-      <TableContainer component={Paper} className="resource-admin__table" aria-busy={loading}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>TITLE</TableCell>
-              <TableCell>TYPE</TableCell>
-              <TableCell>STATUS</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {items.map((item) => (
-              <TableRow key={item._id} hover>
-                <TableCell>{item.title}</TableCell>
-                <TableCell>{getResourceType(item.type).label}</TableCell>
-                <TableCell className="resource-admin__status">{item.status}</TableCell>
-                <TableCell>
-                  <div className="resource-admin__actions">
-                    <ButtonEdit onClick={() => navigate(ROUTES_GEN.resourceUpdate(item._id))} />
-                    <ButtonDelete onClick={() => setDeleteId(item._id)} />
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-            {items.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} align="center">
-                  No resources yet
-                </TableCell>
-              </TableRow>
+      <section className="admin-card">
+        <AdminFilterBar
+          tabs={STATUS_TABS}
+          tab={status}
+          counts={data?.counts}
+          search={search}
+          placeholder="Search title, description or tag…"
+          onTabChange={setStatus}
+          onSearchChange={setSearch}
+        />
+
+        {error && (
+          <AdminMessage icon={CircleAlert} title="Unable to load resources" text={error.message}>
+            <button type="button" className="admin-btn" onClick={reload}>
+              Try again
+            </button>
+          </AdminMessage>
+        )}
+
+        {!error && isEmpty && (
+          <AdminMessage
+            icon={Library}
+            title="No resources found"
+            text={hasFilters ? "No resource matches these filters." : "Create your first resource to share it with visitors."}
+          >
+            {hasFilters && (
+              <button type="button" className="admin-btn" onClick={clearFilters}>
+                Clear filters
+              </button>
             )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+          </AdminMessage>
+        )}
+
+        {!error && !isEmpty && <ResourceTable resources={resources} loading={loading} onDelete={askDelete} />}
+      </section>
 
       {pageCount > 1 && (
-        <CustomPagination page={page} pageCount={pageCount} onChange={(_, value) => goToPage(value)} />
+        <CustomPagination page={page} pageCount={pageCount} onChange={(_, value) => setPage(value)} />
       )}
 
       <DialogDeleteAlert
         title="Delete resource"
-        description="Are you sure you want to delete this resource?"
-        open={Boolean(deleteId)}
-        onClose={() => setDeleteId(null)}
-        onConfirm={handleConfirmDelete}
+        description={`Delete ${deleteResource?.title}? This cannot be undone.`}
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={handleDelete}
         loading={deleting}
       />
     </div>

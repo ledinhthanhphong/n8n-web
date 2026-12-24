@@ -6,7 +6,7 @@ import { CATEGORY_OPTIONS } from "../../configs/constants";
 import useAsyncData from "../../hooks/useAsyncData";
 import { showError } from "../../utils/toast";
 import FormQuoteField from "../form/FormQuoteField";
-import ArticleFormSection from "./ArticleFormSection";
+import AdminFormSection from "../admin/AdminFormSection";
 
 const DEFAULT_CATEGORIES = CATEGORY_OPTIONS.map((option) => option.value);
 
@@ -32,7 +32,7 @@ const ArticleContentFields = ({ form }) => {
   };
 
   return (
-    <ArticleFormSection title="Content">
+    <AdminFormSection title="Content">
       <FormQuoteField id="title" title="Title" placeholder="AI lead qualification for HubSpot" form={form} />
       <FormQuoteField
         id="slug"
@@ -43,7 +43,7 @@ const ArticleContentFields = ({ form }) => {
         endAdornment={
           <button
             type="button"
-            className="article-form__generate"
+            className="admin-form__generate"
             disabled={!title || generating}
             onClick={handleGenerateSlug}
           >
@@ -60,7 +60,7 @@ const ArticleContentFields = ({ form }) => {
         minRows={8}
         form={form}
       />
-      <div className="article-form__row">
+      <div className="admin-form__row">
         <FormQuoteField
           id="category"
           title="Category"
@@ -76,7 +76,7 @@ const ArticleContentFields = ({ form }) => {
           <option key={category} value={category} />
         ))}
       </datalist>
-    </ArticleFormSection>
+    </AdminFormSection>
   );
 };
 

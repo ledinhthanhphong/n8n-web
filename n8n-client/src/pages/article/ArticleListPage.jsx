@@ -9,7 +9,7 @@ import AdminMessage from "../../components/admin/AdminMessage";
 import ArticleTable from "../../components/article/ArticleTable";
 import DialogDeleteAlert from "../../components/dialog/DialogDeleteAlert";
 import CustomPagination from "../../components/pagination/CustomPagination";
-import { ARTICLE_PAGE_SIZE, ARTICLE_STATUS_TABS } from "../../configs/constants";
+import { ARTICLE_PAGE_SIZE, STATUS_TABS } from "../../configs/constants";
 import { ROUTES } from "../../configs/routes";
 import useAsyncData from "../../hooks/useAsyncData";
 import useListFilters from "../../hooks/useListFilters";
@@ -26,7 +26,7 @@ const ArticleListPage = () => {
     setSearch,
     setPage,
     clearFilters,
-  } = useListFilters(ARTICLE_STATUS_TABS, "status");
+  } = useListFilters(STATUS_TABS, "status");
 
   const [deleteArticle, setDeleteArticle] = useState(null);
   const [confirming, setConfirming] = useState(false);
@@ -76,7 +76,7 @@ const ArticleListPage = () => {
 
       <section className="admin-card">
         <AdminFilterBar
-          tabs={ARTICLE_STATUS_TABS}
+          tabs={STATUS_TABS}
           tab={status}
           counts={data?.counts}
           search={search}

@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
-import { ARTICLE_PAGE_SIZE, ARTICLE_STATUS_LABELS } from "../../configs/constants";
+import { ARTICLE_PAGE_SIZE, STATUS_LABELS } from "../../configs/constants";
 import { ROUTES_GEN } from "../../configs/routes";
 import { formatDate } from "../../utils/blog-resource.util";
 import ArticleIdentity from "./ArticleIdentity";
@@ -50,7 +50,7 @@ const ArticleTable = ({ articles, loading, onDelete }) => {
               </td>
               <td>
                 <span className={`admin-status admin-status--${article.status}`}>
-                  {ARTICLE_STATUS_LABELS[article.status]}
+                  {STATUS_LABELS[article.status]}
                 </span>
               </td>
               <td className="admin-table__optional">{formatDate(article.createdAt, "en-US")}</td>

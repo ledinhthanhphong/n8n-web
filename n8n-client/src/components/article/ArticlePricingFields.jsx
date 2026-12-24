@@ -1,18 +1,18 @@
 import { formatUsd, getFinalPrice } from "../../utils/article.util";
 import FormQuoteField from "../form/FormQuoteField";
-import ArticleFormSection from "./ArticleFormSection";
+import AdminFormSection from "../admin/AdminFormSection";
 
 const ArticlePricingFields = ({ form }) => (
-  <ArticleFormSection title="Pricing">
-    <div className="article-form__row">
+  <AdminFormSection title="Pricing">
+    <div className="admin-form__row">
       <FormQuoteField id="price" type="number" title="Price ($)" placeholder="49" form={form} />
       <FormQuoteField id="discount" type="number" title="Discount (%)" placeholder="0" form={form} />
     </div>
-    <p className="article-form__total">
+    <p className="admin-form__total">
       Customers pay
       <strong>{formatUsd(getFinalPrice(form.values.price, form.values.discount))}</strong>
     </p>
-  </ArticleFormSection>
+  </AdminFormSection>
 );
 
 export default ArticlePricingFields;
