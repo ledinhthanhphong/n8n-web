@@ -17,6 +17,8 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    // Amount in VND that the bank transfer must reach.
+    transferAmount: Number,
     transferCode: {
       type: String,
       required: true,
@@ -28,6 +30,8 @@ const orderSchema = new mongoose.Schema(
       default: ORDER_STATUS.PENDING,
     },
     paidAt: Date,
+    // SePay transaction that paid the order; empty when an admin confirmed it.
+    transactionId: Number,
   },
   { timestamps: true }
 );

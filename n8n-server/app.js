@@ -28,7 +28,15 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json({ limit: CONSTANTS.MAX_REQUEST_SIZE }));
+app.use(
+  express.json({
+    limit: CONSTANTS.MAX_REQUEST_SIZE,
+    // Webhook signatures cover the exact bytes that were sent.
+    verify: (req, _res, buffer) => {
+      req.rawBody = buffer;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: true, limit: CONSTANTS.MAX_REQUEST_SIZE }));
 
 app.get("/api/v1/health", (_req, res) =>

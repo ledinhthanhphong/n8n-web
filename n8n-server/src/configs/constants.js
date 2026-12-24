@@ -40,6 +40,8 @@ export const CONSTANTS = {
   BANK: {
     bankName: "BIDV",
     accountName: "Lê Đình Thanh Phong",
-    accountNumber: "1320566390",
+    // SePay detects transfers to a personal BIDV account only through its virtual account.
+    accountNumber: env.BANK_ACCOUNT_NUMBER || "1320566390",
   },
+  SEPAY_WEBHOOK_SECRET: env.SEPAY_WEBHOOK_SECRET,
 };

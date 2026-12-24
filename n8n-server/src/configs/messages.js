@@ -2,6 +2,7 @@ export const messageGeneral = {
   SOMETHING_WRONG: "An unexpected error occurred",
   ACCESS_DENIED: "Access denied. You do not have permission",
   UNAUTHORIZED: "Unauthorized",
+  INVALID_SIGNATURE: "Invalid webhook signature",
   ROUTE_NOT_FOUND: "The requested resource was not found on the server",
   ORIGIN_NOT_ALLOWED: "Not allowed by CORS",
   INVALID_ID: "Invalid ID format",
