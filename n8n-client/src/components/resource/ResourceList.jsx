@@ -1,158 +1,72 @@
-import { Box, Container, IconButton, Skeleton } from "@mui/material";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Pagination } from "@mui/material";
+import { RefreshCw, SearchX } from "lucide-react";
 
 import ResourceCard from "./ResourceCard";
-import { COLUMN_SIZE, VISIBLE_ITEMS } from "../../configs/constants";
+import ResourceMessage from "./ResourceMessage";
 
-const ResourceList = ({ loading, resources = [], onViewDetail }) => {
-  const [startIndex, setStartIndex] = useState(0);
+const SKELETON_COUNT = 6;
 
-  const maxStartIndex = Math.max(0, resources.length - VISIBLE_ITEMS);
-  const canSlide = resources.length > VISIBLE_ITEMS;
-
-  const safeStartIndex = Math.min(startIndex, maxStartIndex);
-
-  const visibleResources = useMemo(() => {
-    return resources.slice(
-      safeStartIndex,
-      safeStartIndex + VISIBLE_ITEMS
-    );
-  }, [resources, safeStartIndex]);
-
-  const handlePrev = () => {
-    setStartIndex((prev) => Math.max(0, prev - COLUMN_SIZE));
-  };
-
-  const handleNext = () => {
-    setStartIndex((prev) =>
-      Math.min(maxStartIndex, prev + COLUMN_SIZE)
-    );
-  };
-
-  const sliderBtnSx = {
-    position: "absolute",
-    top: "50%",
-    zIndex: 20,
-    width: 56,
-    height: 56,
-    transform: "translateY(-50%) scale(0.96)",
-    transition: "all 0.22s ease",
-    bgcolor: "#00C9A7",
-    color: "#06111F",
-    border: "1px solid rgba(255,255,255,0.2)",
-    boxShadow: "0 18px 45px rgba(0,0,0,0.5)",
-    opacity: 0.55,
-
-    "&:hover": {
-      bgcolor: "#05DDB8",
-      opacity: 1,
-      transform: "translateY(-50%) scale(1.06)",
-    },
-
-    "&.Mui-disabled": {
-      opacity: 0,
-      pointerEvents: "none",
-    },
-  };
-
-  if (loading) {
+const ResourceList = ({ data, loading, error, page, hasFilters, onPageChange, onClearFilters, onRetry }) => {
+  if (error) {
     return (
-      <Container maxWidth="xl" sx={{ py: 7 }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              sm: "repeat(2, minmax(0, 1fr))",
-              lg: "repeat(4, minmax(0, 1fr))",
-            },
-            gap: 3,
-          }}
-        >
-          {Array.from({ length: VISIBLE_ITEMS }).map((_, index) => (
-            <Skeleton
-              key={index}
-              variant="rounded"
-              height={420}
-              sx={{
-                borderRadius: 1,
-                bgcolor: "rgba(255,255,255,0.06)",
-              }}
-            />
-          ))}
-        </Box>
-      </Container>
+      <ResourceMessage
+        icon={RefreshCw}
+        title="Couldn't load resources"
+        text="Please check your connection and try again."
+      >
+        <button type="button" className="home-btn home-btn--ghost" onClick={onRetry}>
+          Try again
+        </button>
+      </ResourceMessage>
+    );
+  }
+
+  if (!data) {
+    return (
+      <ul className="resource-grid" aria-busy="true" aria-label="Loading resources">
+        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+          <li key={index} className="resource-card resource-skeleton" />
+        ))}
+      </ul>
+    );
+  }
+
+  const { items, pagination } = data;
+
+  if (items.length === 0 && !loading) {
+    return (
+      <ResourceMessage
+        icon={SearchX}
+        title="No resources found"
+        text={hasFilters ? "Try a different keyword or type." : "New resources are coming soon."}
+      >
+        {hasFilters && (
+          <button type="button" className="home-btn home-btn--ghost" onClick={onClearFilters}>
+            Clear filters
+          </button>
+        )}
+      </ResourceMessage>
     );
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: 7 }}>
-      <Box
-        sx={{
-          position: "relative",
-          mx: { xs: 0, lg: 4 },
-          px: { xs: 0, lg: 3 },
+    <>
+      <ul className="resource-grid" aria-busy={loading}>
+        {items.map((resource) => (
+          <ResourceCard key={resource._id} resource={resource} />
+        ))}
+      </ul>
 
-          "& .resource-slider-btn": {
-            opacity: canSlide ? 0.55 : 0,
-          },
-
-          "&:hover .resource-slider-btn": {
-            opacity: 1,
-          },
-        }}
-      >
-        {canSlide && (
-          <>
-            <IconButton
-              className="resource-slider-btn"
-              onClick={handlePrev}
-              disabled={safeStartIndex === 0}
-              sx={{
-                ...sliderBtnSx,
-                left: { xs: 8, lg: -45 },
-              }}
-            >
-              <ChevronLeft size={30} />
-            </IconButton>
-
-            <IconButton
-              className="resource-slider-btn"
-              onClick={handleNext}
-              disabled={safeStartIndex >= maxStartIndex}
-              sx={{
-                ...sliderBtnSx,
-                right: { xs: 8, lg: -45 },
-              }}
-            >
-              <ChevronRight size={30} />
-            </IconButton>
-          </>
-        )}
-
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              sm: "repeat(2, minmax(0, 1fr))",
-              lg: "repeat(4, minmax(0, 1fr))",
-            },
-            gap: 3,
-            transition: "opacity 0.18s ease",
-          }}
-        >
-          {visibleResources.map((resource) => (
-            <ResourceCard
-              key={resource._id || resource.id}
-              resource={resource}
-              onViewDetail={onViewDetail}
-            />
-          ))}
-        </Box>
-      </Box>
-    </Container>
+      {pagination.total_pages > 1 && (
+        <Pagination
+          className="resource-pagination"
+          shape="rounded"
+          count={pagination.total_pages}
+          page={page}
+          onChange={(_, value) => onPageChange(value)}
+        />
+      )}
+    </>
   );
 };
 

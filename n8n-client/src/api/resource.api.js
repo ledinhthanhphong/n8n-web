@@ -3,6 +3,7 @@ import { generateQueryString } from "./user.api";
 
 const resourceEndpoints = {
   list: "resources/",
+  stats: "resources/stats",
   byId: (id) => `resources/${id}`,
   bySlug: (slug) => `resources/slug/${slug}`,
 };
@@ -11,6 +12,10 @@ const resourceApi = {
   list: (query = {}) => {
     const queryString = generateQueryString(query);
     return callApi("get", `${resourceEndpoints.list}?${queryString}`);
+  },
+
+  getStats: () => {
+    return callApi("get", resourceEndpoints.stats);
   },
 
   create: (data) => {

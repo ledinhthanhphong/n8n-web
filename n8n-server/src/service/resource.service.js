@@ -1,116 +1,101 @@
+import { RESOURCE_SEARCH_FIELDS, RESOURCE_SORTS, RESOURCE_STATUS } from "../configs/enum.js";
+import { messageExisted, messageNotFound } from "../configs/messages.js";
 import Resource from "../models/resource.model.js";
+import { AppError } from "../utils/app-error.js";
+import { applySearch } from "../utils/query.util.js";
+import { uploadImage } from "../utils/uploadToCloudinary.js";
+
+const THUMBNAIL_FOLDER = "resources/thumbnails";
+
+const ensureFound = (resource) => {
+  if (!resource) throw AppError.notFound(messageNotFound("Resource"));
+  return resource;
+};
+
+const ensureSlugAvailable = async (slug, excludedId) => {
+  const filter = excludedId ? { slug, _id: { $ne: excludedId } } : { slug };
+
+  if (await Resource.exists(filter)) {
+    throw AppError.conflict(messageExisted("Resource slug"));
+  }
+};
+
+// An uploaded file takes precedence over a thumbnail URL.
+const withThumbnail = async (payload, file) =>
+  file ? { ...payload, thumbnail: await uploadImage(file, THUMBNAIL_FOLDER) } : payload;
 
 export const resourceService = {
-  async create(payload) {
-    const existed = await Resource.findOne({ slug: payload.slug });
+  async create(payload, file) {
+    await ensureSlugAvailable(payload.slug);
 
-    if (existed) {
-      throw new Error("Resource slug already exists");
-    }
-
-    return Resource.create(payload);
+    return Resource.create(await withThumbnail(payload, file));
   },
 
-  async getAll(query) {
-    const {
-      page = 1,
-      limit = 10,
-      type,
-      status,
-      keyword,
-      is_featured,
-      sort = "-createdAt",
-    } = query;
-
-    const filter = {};
-
-    if (type) filter.type = type;
-    if (status) filter.status = status;
-    if (is_featured !== undefined) filter.is_featured = is_featured === "true";
-
-    if (keyword) {
-      filter.$or = [
-        { title: { $regex: keyword, $options: "i" } },
-        { description: { $regex: keyword, $options: "i" } },
-        { tags: { $regex: keyword, $options: "i" } },
-      ];
-    }
-
-    const skip = (Number(page) - 1) * Number(limit);
+  async getAll({ page, limit, sort, keyword, ...conditions }) {
+    const filter = applySearch(conditions, keyword, RESOURCE_SEARCH_FIELDS);
 
     const [items, total] = await Promise.all([
       Resource.find(filter)
-        .sort(sort)
-        .skip(skip)
-        .limit(Number(limit)),
+        .select("-content")
+        .sort(RESOURCE_SORTS[sort])
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
       Resource.countDocuments(filter),
     ]);
 
     return {
       items,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
+        page,
+        limit,
         total,
-        total_pages: Math.ceil(total / Number(limit)),
+        total_pages: Math.ceil(total / limit),
       },
     };
   },
 
+  async getPublishedStats() {
+    const groups = await Resource.aggregate([
+      { $match: { status: RESOURCE_STATUS.PUBLISHED } },
+      { $group: { _id: "$type", count: { $sum: 1 }, views: { $sum: "$view_count" } } },
+    ]);
+
+    return {
+      total: groups.reduce((sum, group) => sum + group.count, 0),
+      total_views: groups.reduce((sum, group) => sum + group.views, 0),
+      by_type: Object.fromEntries(groups.map((group) => [group._id, group.count])),
+    };
+  },
+
   async getById(id) {
-    const resource = await Resource.findById(id);
-
-    if (!resource) {
-      throw new Error("Resource not found");
-    }
-
-    return resource;
+    return ensureFound(await Resource.findById(id).lean());
   },
 
-  async getBySlug(slug) {
-    const resource = await Resource.findOne({ slug });
+  async viewPublishedBySlug(slug) {
+    // $inc keeps concurrent views accurate; a view must not change updatedAt.
+    const resource = await Resource.findOneAndUpdate(
+      { slug, status: RESOURCE_STATUS.PUBLISHED },
+      { $inc: { view_count: 1 } },
+      { returnDocument: "after", timestamps: false },
+    ).lean();
 
-    if (!resource) {
-      throw new Error("Resource not found");
-    }
-
-    resource.view_count += 1;
-    await resource.save();
-
-    return resource;
+    return ensureFound(resource);
   },
 
-  async update(id, payload) {
-    if (payload.slug) {
-      const existed = await Resource.findOne({
-        slug: payload.slug,
-        _id: { $ne: id },
-      });
+  async update(id, payload, file) {
+    ensureFound(await Resource.exists({ _id: id }));
+    if (payload.slug) await ensureSlugAvailable(payload.slug, id);
 
-      if (existed) {
-        throw new Error("Resource slug already exists");
-      }
-    }
-
-    const resource = await Resource.findByIdAndUpdate(id, payload, {
+    const resource = await Resource.findByIdAndUpdate(id, await withThumbnail(payload, file), {
       returnDocument: "after",
       runValidators: true,
-    });
+    }).lean();
 
-    if (!resource) {
-      throw new Error("Resource not found");
-    }
-
-    return resource;
+    return ensureFound(resource);
   },
 
   async remove(id) {
-    const resource = await Resource.findByIdAndDelete(id);
-
-    if (!resource) {
-      throw new Error("Resource not found");
-    }
-
-    return resource;
+    return ensureFound(await Resource.findByIdAndDelete(id).lean());
   },
 };

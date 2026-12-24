@@ -74,6 +74,10 @@ const resourceSchema = new mongoose.Schema(
   }
 );
 
+// Covers the public listing, with and without a type filter.
+resourceSchema.index({ status: 1, is_featured: -1, createdAt: -1, _id: -1 });
+resourceSchema.index({ status: 1, type: 1, is_featured: -1, createdAt: -1, _id: -1 });
+
 const Resource = mongoose.model("Resource", resourceSchema);
 
 export default Resource;

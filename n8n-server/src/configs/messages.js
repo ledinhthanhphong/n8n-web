@@ -73,6 +73,7 @@ export const QUOTE_MESSAGES = {
 export const RESOURCE_MESSAGES = {
   CREATE_SUCCESS: "Create resource successfully",
   GET_LIST_SUCCESS: "Get resources successfully",
+  GET_STATS_SUCCESS: "Get resource stats successfully",
   GET_SUCCESS: "Get resource successfully",
   UPDATE_SUCCESS: "Update resource successfully",
   DELETE_SUCCESS: "Delete resource successfully",

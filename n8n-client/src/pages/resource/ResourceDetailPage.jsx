@@ -1,72 +1,57 @@
-import { Box, Container } from "@mui/material";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useCallback } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, FileX } from "lucide-react";
 
-import ResourceImg from "../../components/resource/ResourceImg";
+import ResourceCover from "../../components/resource/ResourceCover";
 import ResourceMainContent from "../../components/resource/ResourceMainContent";
+import ResourceMessage from "../../components/resource/ResourceMessage";
 import ResourceSidebar from "../../components/resource/ResourceSidebar";
+import { ROUTES } from "../../configs/routes";
+import useAsyncData from "../../hooks/useAsyncData";
 
 import resourceApi from "../../api/resource.api";
 
 const ResourceDetailPage = () => {
   const { slug } = useParams();
-  const [resource, setResource] = useState(null);
+  const fetchResource = useCallback(async () => (await resourceApi.getBySlug(slug)).data, [slug]);
+  const { data: resource, error, loading, reload } = useAsyncData(fetchResource);
 
-  useEffect(() => {
-    const fetchResource = async () => {
-      try {
-        const res = await resourceApi.getBySlug(slug);
-        setResource(res?.data || res?.item || res);
-      } catch (error) {
-        console.error("Fetch resource detail error:", error);
-      }
-    };
+  const renderContent = () => {
+    if (loading) {
+      return <div className="resource-detail__cover resource-skeleton" role="status" aria-label="Loading resource" />;
+    }
 
-    if (slug) fetchResource();
-  }, [slug]);
+    if (error) {
+      return (
+        <ResourceMessage icon={FileX} title="Resource unavailable" text={error.message}>
+          <button type="button" className="home-btn home-btn--ghost" onClick={reload}>
+            Try again
+          </button>
+        </ResourceMessage>
+      );
+    }
 
-  if (!resource) return null;
+    return (
+      <>
+        <ResourceCover resource={resource} className="resource-detail__cover" loading="eager" />
+        <div className="resource-detail__layout">
+          <ResourceMainContent resource={resource} />
+          <ResourceSidebar resource={resource} />
+        </div>
+      </>
+    );
+  };
 
   return (
-    <Box
-      sx={{
-        minHeight: "70vh",
-        bgcolor: "#08090f",
-        color: "#fff",
-        pb: 10,
-      }}
-    >
-      <Container maxWidth="lg" sx={{ pt: 5 }}>
-        <ResourceImg resource={resource} />
-
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "minmax(0, 1fr) 300px",
-            },
-            gap: 3,
-            alignItems: "start",
-            mt: 3,
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <ResourceMainContent resource={resource} />
-          </Box>
-
-          <Box
-            sx={{
-              width: "100%",
-              position: { md: "sticky" },
-              top: { md: 90 },
-            }}
-          >
-            <ResourceSidebar resource={resource} />
-          </Box>
-        </Box>
-      </Container>
-    </Box>
+    <div className="home-page resource-page">
+      <div className="home-container resource-detail">
+        <Link to={ROUTES.RESOURCES} className="resource-detail__back">
+          <ArrowLeft size={16} />
+          All resources
+        </Link>
+        {renderContent()}
+      </div>
+    </div>
   );
 };
 

@@ -25,10 +25,10 @@ export const getTypeLabel = (type) => {
   }
 };
 
-export const formatDate = (date) => {
+export const formatDate = (date, locale = "vi-VN") => {
   if (!date) return "";
 
-  return new Date(date).toLocaleDateString("vi-VN", {
+  return new Date(date).toLocaleDateString(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",

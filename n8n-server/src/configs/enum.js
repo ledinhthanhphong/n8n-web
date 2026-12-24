@@ -26,6 +26,14 @@ export const RESOURCE_STATUS = {
   PUBLISHED: "published",
 };
 
+// _id breaks ties so that pagination stays stable.
+export const RESOURCE_SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  featured: { is_featured: -1, createdAt: -1, _id: -1 },
+};
+
+export const RESOURCE_SEARCH_FIELDS = ["title", "description", "tags"];
+
 export const BLOG_TYPES = {
   CASE_STUDY: "case_study",
   UPDATE_NEWS: "update_news",

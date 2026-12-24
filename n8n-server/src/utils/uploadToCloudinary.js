@@ -17,9 +17,9 @@ const streamUpload = (buffer, options = {}) => {
 };
 
 // upload IMAGE
-export const uploadImage = async (file) => {
+export const uploadImage = async (file, folder = "articles/images") => {
   const res = await streamUpload(file.buffer, {
-    folder: "articles/images",
+    folder,
   });
 
   return res.secure_url;

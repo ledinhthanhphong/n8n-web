@@ -10,6 +10,7 @@ import { CONSTANTS } from "./src/configs/constants.js";
 import router from "./src/routes/index.js";
 import { logger } from "./src/configs/logger.js";
 import { ApiResponse } from "./src/configs/response.js";
+import { AppError } from "./src/utils/app-error.js";
 
 // Initialize Express app
 const app = express();
@@ -113,6 +114,11 @@ app.use((req, res) => {
 
 // Global error handling middleware
 app.use((err, req, res, _next) => {
+  // Expected errors carry their own status and are not worth an error log
+  if (err instanceof AppError) {
+    return ApiResponse.sendResponse(res, err.statusCode, { message: err.message });
+  }
+
   // Log the error
   logger.error("Unhandled error:", {
     error: err.message,
@@ -130,6 +136,10 @@ app.use((err, req, res, _next) => {
       message: "Validation Error",
       errors: Object.values(err.errors).map(e => e.message),
     });
+  }
+
+  if (err.name === "MulterError") {
+    return ApiResponse.BadRequest(res, err.message);
   }
 
   if (err.name === "CastError") {

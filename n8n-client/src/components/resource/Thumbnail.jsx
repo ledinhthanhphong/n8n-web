@@ -1,146 +1,69 @@
-import { Box, Button, Paper, TextField, Typography } from "@mui/material";
+import { Button } from "@mui/material";
 import { Image, ImagePlus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+
+import { showError } from "../../utils/toast";
+import FormLabelField from "../form/FormLabelField";
+import ResourceFormSection from "./ResourceFormSection";
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const Thumbnail = ({ formik }) => {
-  const url = formik?.values?.thumbnail_url ?? "";
-  const file = formik?.values?.thumbnail_file ?? null;
-  const [imgError, setImgError] = useState(false);
+  const { thumbnail, thumbnail_file: file } = formik.values;
+  const [filePreview, setFilePreview] = useState("");
+  const [failedSrc, setFailedSrc] = useState("");
 
-  const filePreview = useMemo(() => {
-    if (!file) return "";
-    return URL.createObjectURL(file);
-  }, [file]);
+  useEffect(() => () => URL.revokeObjectURL(filePreview), [filePreview]);
 
-  useEffect(() => {
-    return () => {
-      if (filePreview) URL.revokeObjectURL(filePreview);
-    };
-  }, [filePreview]);
+  const previewSrc = file ? filePreview : thumbnail.trim();
 
-  const previewSrc = filePreview || url.trim();
-  const showPreview = Boolean(previewSrc) && !imgError;
-
-  const handleChange = (e) => {
-    setImgError(false);
-    formik?.setFieldValue("thumbnail_url", e.target.value);
-    formik?.setFieldValue("thumbnail_file", null);
+  const handleUrlChange = (event) => {
+    formik.handleChange(event);
+    formik.setFieldValue("thumbnail_file", null);
   };
 
-  const handleFileChange = (e) => {
-    const selectedImage = e.target.files?.[0];
-    if (!selectedImage) return;
+  const handleFileChange = (event) => {
+    const selected = event.target.files?.[0];
+    event.target.value = "";
+    if (!selected) return;
 
-    setImgError(false);
-    formik?.setFieldValue("thumbnail_file", selectedImage);
-    formik?.setFieldValue("thumbnail_url", "");
+    if (selected.size > MAX_FILE_SIZE) {
+      showError("Image must not exceed 5 MB");
+      return;
+    }
+
+    setFilePreview(URL.createObjectURL(selected));
+    formik.setFieldValue("thumbnail_file", selected);
+    formik.setFieldValue("thumbnail", "");
   };
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        border: "1px solid #d9d9d9",
-        borderRadius: "12px",
-        px: 3.5,
-        py: 3,
-        bgcolor: "#fff",
-      }}
-    >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.4 }}>
-        <Image size={16} color="#3f3f3f" />
-        <Typography sx={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.6, color: "#3f3f3f" }}>
-          THUMBNAIL
-        </Typography>
-      </Box>
-
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "100px 1fr" },
-          alignItems: "start",
-          gap: 2,
-          p: 2,
-          borderRadius: "10px",
-          border: "1px dashed #d6d2c8",
-          bgcolor: "#f9f8f5",
-        }}
-      >
-        <Box
-          sx={{
-            width: 100,
-            height: 100,
-            borderRadius: "12px",
-            border: "1px solid #ddd",
-            bgcolor: "#ece9e2",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          {showPreview ? (
-            <Box
-              component="img"
-              src={previewSrc}
-              alt="Thumbnail preview"
-              onError={() => setImgError(true)}
-              sx={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-              }}
-            />
+    <ResourceFormSection icon={Image} title="Thumbnail">
+      <div className="resource-form__thumbnail">
+        <div className="resource-form__preview">
+          {previewSrc && previewSrc !== failedSrc ? (
+            <img src={previewSrc} alt="Thumbnail preview" onError={() => setFailedSrc(previewSrc)} />
           ) : (
-            <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.3 }}>
-              <Image size={14} color="#b0a99a" />
-              <Typography sx={{ fontSize: 10, color: "#b0a99a", fontWeight: 500 }}>
-                Preview
-              </Typography>
-            </Box>
+            <Image size={20} />
           )}
-        </Box>
+        </div>
 
-        <Box>
-          <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 0.8, color: "#3f3f3f" }}>
-            Thumbnail URL
-          </Typography>
-
-          <TextField
-            fullWidth
-            size="small"
+        <div className="resource-form__upload">
+          <FormLabelField
+            id="thumbnail"
+            title="Thumbnail URL"
             placeholder="https://example.com/image.png"
-            value={url}
-            onChange={handleChange}
-            sx={{
-              mb: 0.7,
-              "& .MuiOutlinedInput-root": {
-                borderRadius: "7px",
-                bgcolor: "#fff",
-                fontSize: 14,
-                height: 40,
-              },
-            }}
+            form={formik}
+            onChange={handleUrlChange}
           />
-
-          <Button
-            component="label"
-            variant="outlined"
-            startIcon={<ImagePlus size={16} />}
-            sx={{
-              mt: 1,
-              borderRadius: "8px",
-              textTransform: "none",
-              fontWeight: 600,
-            }}
-          >
+          <Button component="label" variant="outlined" startIcon={<ImagePlus size={16} />}>
             Upload image
-            <input hidden type="file" accept="image/png,image/jpeg,image/webp,image/jpg" onChange={handleFileChange} />
+            <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFileChange} />
           </Button>
-        </Box>
-      </Box>
-    </Paper>
+          {file && <span className="resource-form__file">{file.name}</span>}
+        </div>
+      </div>
+    </ResourceFormSection>
   );
 };
 

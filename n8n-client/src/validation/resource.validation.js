@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 
+import { RESOURCE_TYPES, STATUS } from "../configs/constants";
 import LANGUAGE from "../utils/language.util";
 
 export const resourceValidationSchema = Yup.object({
@@ -25,20 +26,14 @@ export const resourceValidationSchema = Yup.object({
 
   content: Yup.string().trim().nullable(),
 
-  resource_type: Yup.string()
+  type: Yup.string()
     .oneOf(
-      [
-        "documentation",
-        "tool_script",
-        "community",
-        "tutorial",
-        "template",
-      ],
+      RESOURCE_TYPES.map((type) => type.value),
       "Invalid resource type",
     )
     .required(LANGUAGE.FIELD_REQUIRED("Resource type")),
 
-  thumbnail_url: Yup.string()
+  thumbnail: Yup.string()
     .trim()
     .url("Thumbnail URL must be a valid URL")
     .nullable()
@@ -59,12 +54,10 @@ export const resourceValidationSchema = Yup.object({
     .notRequired(),
 
   status: Yup.string()
-    .oneOf(["draft", "published"], "Invalid status")
+    .oneOf(Object.values(STATUS), "Invalid status")
     .required(LANGUAGE.FIELD_REQUIRED("Status")),
 
   is_featured: Yup.boolean(),
-  allow_comments: Yup.boolean(),
-  notify_subscribers: Yup.boolean(),
 });
 
 export default resourceValidationSchema;

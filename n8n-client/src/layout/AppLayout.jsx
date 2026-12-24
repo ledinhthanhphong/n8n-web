@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { Outlet } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { authUtils } from '../utils/auth.util';
 
 const AppLayout = () => {
@@ -10,7 +10,12 @@ const AppLayout = () => {
     authUtils.isAuthenticated(dispatch);
   }, [dispatch]);
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
 };
 
 export default AppLayout;

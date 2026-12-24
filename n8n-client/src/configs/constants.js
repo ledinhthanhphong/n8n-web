@@ -11,7 +11,6 @@ import {
   Webhook,
   Sheet,
   BookOpen,
-  Calculator,
   Ellipsis,
   Play,
   Users,
@@ -36,7 +35,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { createTheme } from "@mui/material/styles";
 import { COLORS } from "../components/common/Colors";
 
 export const API_URL =
@@ -85,32 +83,29 @@ export const RESOURCE_STATUS_OPTIONS = [
 ];
 
 export const RESOURCE_TYPES = [
-  {
-    value: "documentation",
-    label: "Documentation",
-    icon: BookOpen,
-  },
-  {
-    value: "tool_script",
-    label: "Tool & Script",
-    icon: Wrench,
-  },
-  {
-    value: "community",
-    label: "Community",
-    icon: Users,
-  },
-  {
-    value: "tutorial",
-    label: "Tutorial",
-    icon: Play,
-  },
-  {
-    value: "template",
-    label: "Template",
-    icon: Calculator,
-  },
+  { value: "documentation", label: "Documentation", icon: BookOpen, color: "#2dd4bf" },
+  { value: "tool_script", label: "Tools & Scripts", icon: Wrench, color: "#38bdf8" },
+  { value: "community", label: "Community", icon: Users, color: "#a78bfa" },
+  { value: "tutorial", label: "Tutorial", icon: Play, color: "#fbbf24" },
+  { value: "template", label: "Template", icon: Layers3, color: "#fb7185" },
 ];
+
+export const RESOURCE_PAGE_SIZE = 12;
+
+export const RESOURCE_INITIAL_VALUES = {
+  title: "",
+  slug: "",
+  description: "",
+  content: "",
+  type: "community",
+  tags: [],
+  status: STATUS.PUBLISHED,
+  thumbnail: "",
+  thumbnail_file: null,
+  download_url: "",
+  external_url: "",
+  is_featured: false,
+};
 
 export const UI = {
   bg: "#000000",
@@ -130,71 +125,6 @@ export const FILTERS = [
   { label: "CASE STUDY", value: "case_study" },
   { label: "UPDATE NEWS", value: "update_news" },
   { label: "TECHNICAL GUIDE", value: "technical_guide" },
-];
-
-export const darkTheme = createTheme({
-  palette: {
-    mode: "dark",
-    primary: { main: "#00C9A7" },
-    secondary: { main: "#0ea5e9" },
-    background: {
-      default: "#060B14",
-      paper: "#0D1525",
-    },
-    text: {
-      primary: "#E8EDF5",
-      secondary: "#8B9BB4",
-    },
-    divider: "rgba(255,255,255,0.07)",
-  },
-  typography: {
-    fontFamily: "'Sora', 'Inter', sans-serif",
-  },
-  shape: {
-    borderRadius: 12,
-  },
-});
-
-export const TYPE_CONFIG = {
-  documentation: {
-    label: "Documentation",
-    Icon: FileText,
-    color: "#00C9A7",
-    bg: "rgba(0,201,167,0.1)",
-  },
-  tool_script: {
-    label: "Tools & Scripts",
-    Icon: Wrench,
-    color: "#0ea5e9",
-    bg: "rgba(14,165,233,0.1)",
-  },
-  community: {
-    label: "Community",
-    Icon: MessageSquare,
-    color: "#a78bfa",
-    bg: "rgba(167,139,250,0.1)",
-  },
-  tutorial: {
-    label: "Tutorial",
-    Icon: FileText,
-    color: "#f59e0b",
-    bg: "rgba(245,158,11,0.1)",
-  },
-  template: {
-    label: "Template",
-    Icon: FileText,
-    color: "#38bdf8",
-    bg: "rgba(56,189,248,0.1)",
-  },
-};
-
-export const RESOURCE_TABS = [
-  { value: "all", label: "All", Icon: FileText },
-  { value: "documentation", label: "Documentation", Icon: BookOpen },
-  { value: "tool_script", label: "Tools & Scripts", Icon: Wrench },
-  { value: "community", label: "Community", Icon: MessageSquare },
-  { value: "tutorial", label: "Tutorial", Icon: Play },
-  { value: "template", label: "Template", Icon: Calculator },
 ];
 
 export const faqs = [
@@ -503,43 +433,6 @@ export const N8N_COMMON_NODES = [
   "If / Switch",
   "Set",
 ];
-
-export const OPTIONS = [
-  {
-    id: "is_featured",
-    title: "Featured resource",
-    description: "Pin this resource to the top of listings",
-  },
-  {
-    id: "allow_comments",
-    title: "Allow comments",
-    description: "Let users comment on this resource",
-  },
-  {
-    id: "notify_subscribers",
-    title: "Notify subscribers",
-    description: "Send email notification on publish",
-  },
-];
-
-export const ResourceSTATS = [
-  {
-    value: "48+",
-    label: "Resources published",
-  },
-  {
-    value: "12K+",
-    label: "Total downloads",
-  },
-  {
-    value: "98%",
-    label: "Positive feedback",
-  },
-];
-
-export const COLUMN_SIZE = 2;
-export const VISIBLE_COLUMNS = 4;
-export const VISIBLE_ITEMS = COLUMN_SIZE * VISIBLE_COLUMNS;
 
 export const labelStyle = {
   fontSize: 16,
