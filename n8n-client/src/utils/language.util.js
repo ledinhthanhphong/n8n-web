@@ -25,7 +25,7 @@ const LANGUAGE = {
   PASSWORD: {
     PASSWORD: "Password",
     NEW_PASSWORD: "New password",
-    OLD_PASSWORD: "Old password",
+    OLD_PASSWORD: "Current password",
     PASSWORD_CONFIRM: "Confirm password",
     PASSWORD_MIN_LENGTH: "Password must be at least 8 characters",
     PASSWORD_MUST_MATCH: "Passwords must match",

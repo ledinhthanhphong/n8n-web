@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '../../configs/routes.js';
+import { LoadingPage } from "../../pages/bases/LoadingPage.jsx";
 import NotPermissionPage from "../../pages/bases/NotPermissionPage.jsx";
 
 import { setAppState, setAppStateChild } from '../../store/slices/app-state.slice.js';
@@ -40,6 +41,7 @@ const Page = ({
   }, [user, navigate, isLoadingUser, roles]);
 
   const renderContent = () => {
+    if (roles && isLoadingUser) return <LoadingPage />;
     if (!user) return roles ? null : element;
     return hasPermission ? element : <NotPermissionPage />;
   };

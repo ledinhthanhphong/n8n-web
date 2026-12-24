@@ -498,6 +498,12 @@ export const REGISTER_INITIAL_VALUES = {
   password_confirm: "",
 };
 
+export const PASSWORD_INITIAL_VALUES = {
+  old_password: "",
+  new_password: "",
+  new_password_repeat: "",
+};
+
 /* Edges meet the auth card halfway down its left and right sides. */
 export const AUTH_BACKDROP_GRAPHS = [
   {

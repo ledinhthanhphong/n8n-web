@@ -9,6 +9,7 @@ import {
   userUpdateProfileRequest,
   userUpdateRequest,
   userCreateRequest,
+  userChangePassRequest,
 } from "../requests/user.request.js";
 
 const router = express.Router();
@@ -36,6 +37,13 @@ router.put(
   allTokenRequired,
   validateRequest(userUpdateProfileRequest),
   userController.profileUpdate
+);
+
+router.put(
+  "/change-password",
+  allTokenRequired,
+  validateRequest(userChangePassRequest),
+  userController.changePassword
 );
 
 router.get(

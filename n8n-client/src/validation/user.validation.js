@@ -43,19 +43,12 @@ export const userChangePasswordSchema = object({
   old_password: string().required(
     LANGUAGE.FIELD_REQUIRED(LANGUAGE.PASSWORD.OLD_PASSWORD),
   ),
-  new_password: string().required(
-    LANGUAGE.FIELD_REQUIRED(LANGUAGE.PASSWORD.NEW_PASSWORD),
-  ),
+  new_password: string()
+    .min(8, LANGUAGE.PASSWORD.PASSWORD_MIN_LENGTH)
+    .required(LANGUAGE.FIELD_REQUIRED(LANGUAGE.PASSWORD.NEW_PASSWORD)),
   new_password_repeat: string()
     .oneOf([ref("new_password")], LANGUAGE.PASSWORD.PASSWORD_MUST_MATCH)
     .required(LANGUAGE.FIELD_REQUIRED(LANGUAGE.PASSWORD.PASSWORD_CONFIRM)),
 });
 
-export const userUpdateProfileSchema = object({
-  first_name: string().required(
-    LANGUAGE.FIELD_REQUIRED(LANGUAGE.REGISTER.FIRST_NAME),
-  ),
-  last_name: string().required(
-    LANGUAGE.FIELD_REQUIRED(LANGUAGE.REGISTER.LAST_NAME),
-  ),
-});
+export const userUpdateProfileSchema = userUpdateSchema.omit(["status"]);

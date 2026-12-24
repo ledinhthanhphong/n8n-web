@@ -1076,6 +1076,30 @@
   }
 }
 
+/* 404 page, on top of the custom-built styles. */
+.not-found {
+  display: grid;
+  align-items: center;
+  min-height: calc(100vh - 72px);
+}
+
+.not-found__inner {
+  position: relative;
+  padding-block: 64px;
+  text-align: center;
+}
+
+.not-found__code {
+  font-size: clamp(6rem, 4rem + 10vw, 11rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.not-found .custom-hero__actions {
+  justify-content: center;
+}
+
 /* Resource pages; the blog pages reuse these classes. */
 .resource-page {
   min-height: 80vh;
@@ -2392,6 +2416,29 @@
   .user-form__wide {
     grid-column: 1 / -1;
   }
+}
+
+/* Account settings, on top of the user form styles. */
+.account-form__header {
+  padding: 20px;
+  border-bottom: 1px solid var(--home-border);
+  color: var(--home-muted);
+}
+
+.account-form__header h2 {
+  margin-bottom: 4px;
+  color: var(--home-text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+/* Covers the admin layout's content area. */
+.loading-page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #00897b;
 }
 
 /* On small screens the name is the edit link. */

@@ -1,16 +1,7 @@
-import { Box, CircularProgress } from "@mui/material";
+import { LoaderCircle } from "lucide-react";
 
 export const LoadingPage = () => (
-  <Box
-    sx={{
-      position: "absolute",
-      inset: 0,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1000,
-    }}
-  >
-    <CircularProgress size={80} />
-  </Box>
+  <div className="loading-page" role="status" aria-label="Loading">
+    <LoaderCircle className="auth-form__spinner" size={36} />
+  </div>
 );

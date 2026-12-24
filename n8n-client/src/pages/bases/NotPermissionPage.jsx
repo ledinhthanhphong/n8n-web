@@ -1,35 +1,23 @@
-import { Container, Typography, Button } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { ShieldAlert } from "lucide-react";
+import { Link } from "react-router-dom";
 
-const NotPermissionPage = () => {
-  return (
-    <Container
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        textAlign: 'center',
-      }}
-    >
-      <Typography variant="h1" gutterBottom>
-        403 - Forbidden
-      </Typography>
-      <Typography variant="body1" gutterBottom>
-        You do not have permission to access this page.
-      </Typography>
-      <Button
-        variant="contained"
-        color="primary"
-        component={Link}
-        to="/"
-        sx={{ mt: 2 }}
+import AdminMessage from "../../components/admin/AdminMessage";
+import { ROUTES } from "../../configs/routes";
+
+const NotPermissionPage = () => (
+  <div className="admin-page admin-page--narrow">
+    <section className="admin-card">
+      <AdminMessage
+        icon={ShieldAlert}
+        title="Access denied"
+        text="Your account does not have permission to view this page."
       >
-        Go to Homepage
-      </Button>
-    </Container>
-  );
-};
+        <Link to={ROUTES.HOME} className="admin-btn admin-btn--primary">
+          Back to home
+        </Link>
+      </AdminMessage>
+    </section>
+  </div>
+);
 
 export default NotPermissionPage;

@@ -2,6 +2,7 @@ import { USER_ROLE, USER_SEARCH_FIELDS, USER_STATUS } from "../configs/enum.js";
 import { messageUser } from "../configs/messages.js";
 import { User } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
+import { generateRandomSalt, hashPassword, verifyPassword } from "../utils/hash.util.js";
 import { applySearch } from "../utils/query.util.js";
 
 // Admin accounts are never listed, edited or deleted through user management.
@@ -103,7 +104,21 @@ const removeManaged = async (id) => {
   return ensureFound(await User.findOneAndDelete({ _id: id, ...MANAGED_USERS }));
 };
 
+const changePassword = async (id, oldPassword, newPassword) => {
+  const user = ensureFound(await User.findById(id).select("+password +salt"));
+
+  if (!(await verifyPassword(oldPassword, user.password, user.salt))) {
+    throw AppError.badRequest(messageUser.PASSWORD_OLD_INCORRECT);
+  }
+
+  user.salt = generateRandomSalt();
+  user.password = await hashPassword(newPassword, user.salt);
+  await user.save();
+};
+
 export default {
+  ensureContactAvailable,
+  changePassword,
   save,
   create,
   findOne,

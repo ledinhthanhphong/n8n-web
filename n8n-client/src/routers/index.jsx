@@ -40,10 +40,6 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       {
-        path: "*",
-        element: <NotFoundPage />,
-      },
-      {
         element: <MainLayout />,
         children: [
           {
@@ -77,6 +73,10 @@ const router = createBrowserRouter([
           {
             path: ROUTES.ABOUT,
             element: <AboutUsPage />,
+          },
+          {
+            path: "*",
+            element: <NotFoundPage />,
           },
         ],
       },

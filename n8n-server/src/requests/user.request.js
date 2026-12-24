@@ -1,8 +1,9 @@
 import z from "zod";
 import { USER_STATUS } from "../configs/enum.js";
-import { messageInvalid, messageRequired } from "../configs/messages.js";
+import { messageInvalid, messageRequired, messageUser } from "../configs/messages.js";
 
 const MAX_PAGE_SIZE = 100;
+const MIN_PASSWORD_LENGTH = 8;
 
 const status = z.enum(Object.values(USER_STATUS), messageInvalid("Status"));
 
@@ -48,11 +49,13 @@ export const userUpdateProfileRequest = z.object({
 
 export const userChangePassRequest = z
   .object({
-    old_password: z.string().trim().nonempty(),
-    new_password: z.string().trim().nonempty(),
-    new_password_repeat: z.string().trim().nonempty(),
+    old_password: z.string().min(1, messageRequired("Current password")),
+    new_password: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
+    new_password_repeat: z.string(),
   })
   .refine((data) => data.new_password === data.new_password_repeat, {
-    message: "new_password_repeat は new_password と一致する必要があります",
+    message: messageUser.PASSWORD_CONFIRM_NOT_MATCH,
     path: ["new_password_repeat"],
   });

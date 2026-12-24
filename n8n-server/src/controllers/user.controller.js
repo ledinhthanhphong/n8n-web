@@ -130,6 +130,8 @@ const profile = (req, res) => {
 };
 
 const profileUpdate = async (req, res) => {
+  await userService.ensureContactAvailable(req.validatedBody, req.user.id);
+
   try {
     const updated = _.merge(req.user, req.validatedBody);
     if (req.validatedBody.display_name) {
@@ -148,6 +150,13 @@ const profileUpdate = async (req, res) => {
   }
 };
 
+const changePassword = async (req, res) => {
+  const { old_password, new_password } = req.validatedBody;
+  await userService.changePassword(req.user.id, old_password, new_password);
+
+  return ApiResponse.OK(res, { message: messageUser.PASSWORD_CHANGED });
+};
+
 export default {
   initAdminUser,
   login,
@@ -159,4 +168,5 @@ export default {
   list,
   profile,
   profileUpdate,
+  changePassword,
 };
