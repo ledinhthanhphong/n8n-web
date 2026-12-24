@@ -115,7 +115,7 @@ const create = async (req, res) => {
 
     const existingPhone = await userService.findOne({ phone: userData.phone });
     if (existingPhone) {
-      return ApiResponse.BadRequest(res, "PHONE_EXISTED");
+      return ApiResponse.BadRequest(res, messageUser.USER_EXISTED_WITH_PHONE);
     }
 
     const salt = generateRandomSalt();

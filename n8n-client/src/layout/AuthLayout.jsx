@@ -1,35 +1,26 @@
-import { Box, Stack } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { Link, Outlet } from "react-router-dom";
 
-import { BG_COLORS } from "../components/common/Colors.jsx";
-import Topbar from "../components/navigation/Topbar.jsx";
+import AuthBackdrop from "../components/auth/AuthBackdrop";
+import Logo from "../components/common/Logo";
+import { ROUTES } from "../configs/routes";
 
-const AuthLayout = () => {
-  return (
-    <Box
-      sx={{
-        minHeight: '70vh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {/* Main Content Area */}
-      <Box display="flex" flex="1">
-        <Box
-          component="main"
-          sx={{
-            flexGrow: 1,
-            overflowY: 'hidden',
-            bgcolor: BG_COLORS.DEFAULT,
-          }}
-        >
-          <Stack spacing={2} height="100%">
-            <Outlet />
-          </Stack>
-        </Box>
-      </Box>
-    </Box >
-  );
-};
+const AuthLayout = () => (
+  <main className="home-page custom-built custom-hero auth">
+    <AuthBackdrop />
+
+    <Link to={ROUTES.HOME} className="auth-link auth-link--muted auth__back">
+      <ArrowLeft size={16} />
+      Back to home
+    </Link>
+
+    <div className="auth-card home-reveal">
+      <div className="auth-card__logo">
+        <Logo onDark />
+      </div>
+      <Outlet />
+    </div>
+  </main>
+);
 
 export default AuthLayout;

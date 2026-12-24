@@ -512,3 +512,42 @@ export const BLOG_TYPES = [
 export const BLOG_PAGE_SIZE = 9;
 export const BLOG_RELATED_LIMIT = 3;
 export const BLOG_TOPIC_LIMIT = 12;
+
+/* Auth */
+export const REGISTER_INITIAL_VALUES = {
+  full_name: "",
+  email: "",
+  phone: "",
+  password: "",
+  password_confirm: "",
+};
+
+/* Edges meet the auth card halfway down its left and right sides. */
+export const AUTH_BACKDROP_GRAPHS = [
+  {
+    side: "left",
+    nodes: [
+      { id: "email", title: "Email", subtitle: "New message", icon: Mail, color: "#38bdf8", x: 116, y: 38, width: 148 },
+      { id: "webhook", title: "Webhook", subtitle: "New lead", icon: Webhook, color: "#f97316", x: 20, y: 228, width: 138 },
+      { id: "form", title: "Form", subtitle: "New request", icon: FileText, color: "#fbbf24", x: 116, y: 418, width: 148 },
+    ],
+    edges: [
+      { id: "email-card", path: "M264 70 C360 70 320 260 420 260", delay: "0s" },
+      { id: "webhook-card", path: "M158 260 H420", delay: "-0.8s" },
+      { id: "form-card", path: "M264 450 C360 450 320 260 420 260", delay: "-1.6s" },
+    ],
+  },
+  {
+    side: "right",
+    nodes: [
+      { id: "agent", title: "AI Agent", subtitle: "Qualify lead", icon: Bot, color: "#a78bfa", x: 156, y: 38, width: 148 },
+      { id: "slack", title: "Slack", subtitle: "Notify team", icon: MessageSquare, color: "#f472b6", x: 260, y: 228, width: 140 },
+      { id: "sheets", title: "Sheets", subtitle: "Append row", icon: Sheet, color: "#22c55e", x: 156, y: 418, width: 148 },
+    ],
+    edges: [
+      { id: "card-agent", path: "M0 260 C100 260 60 70 156 70", delay: "-0.4s" },
+      { id: "card-slack", path: "M0 260 H260", delay: "-1.2s" },
+      { id: "card-sheets", path: "M0 260 C100 260 60 450 156 450", delay: "-2s" },
+    ],
+  },
+];

@@ -22,6 +22,7 @@ export const messageUser = {
   USER_LOGIN_FAILED: "Invalid email or password",
   USER_EXISTED: "User already exists",
   USER_EXISTED_WITH_EMAIL: "A user with this email already exists",
+  USER_EXISTED_WITH_PHONE: "A user with this phone number already exists",
   USER_DOES_NOT_EXIST: "User does not exist",
   PASSWORD_OLD_INCORRECT: "Current password is incorrect",
   PASSWORD_CONFIRM_NOT_MATCH: "New password and confirmation do not match",

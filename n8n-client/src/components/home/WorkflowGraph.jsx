@@ -3,7 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 
 import { WORKFLOW_GRAPH } from "../../configs/constants";
 
-const GraphNode = ({ node }) => {
+export const GraphNode = ({ node }) => {
   const { x, y, width, title, subtitle, icon: Icon, color } = node;
 
   return (
@@ -23,7 +23,7 @@ const GraphNode = ({ node }) => {
   );
 };
 
-const GraphEdge = ({ edge }) => (
+export const GraphEdge = ({ edge }) => (
   <g>
     <path className="workflow-graph__edge" d={edge.path} />
     <path className="workflow-graph__edge-flow" d={edge.path} />
