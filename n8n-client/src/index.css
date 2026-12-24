@@ -1751,8 +1751,8 @@
 }
 
 .blog-article__cover {
-  height: clamp(220px, 42vw, 500px);
-  max-width: 1000px;
+  height: clamp(200px, 42vw, 370px);
+  max-width: 740px;
   margin: 40px auto 48px;
 }
 
