@@ -4,9 +4,15 @@ import { Sparkles } from "lucide-react";
 import { getOptimizedImage } from "../../utils/image.util";
 import { getResourceType } from "../../utils/resource.util";
 
-const ResourceCover = ({ resource, className = "", loading = "lazy", imageWidth = 800 }) => {
+const ResourceCover = ({
+  resource,
+  type = getResourceType(resource.type),
+  className = "",
+  loading = "lazy",
+  imageWidth = 800,
+}) => {
   const [failedSrc, setFailedSrc] = useState(null);
-  const { icon: Icon, color } = getResourceType(resource.type);
+  const { icon: Icon, color } = type;
   const showImage = resource.thumbnail && resource.thumbnail !== failedSrc;
 
   return (

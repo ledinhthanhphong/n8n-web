@@ -1,12 +1,11 @@
 import { useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
 
 import ResourceFilterBar from "../../components/resource/ResourceFilterBar";
 import ResourceHero from "../../components/resource/ResourceHero";
 import ResourceList from "../../components/resource/ResourceList";
 import { RESOURCE_PAGE_SIZE, RESOURCE_TYPES, STATUS } from "../../configs/constants";
 import useAsyncData from "../../hooks/useAsyncData";
-import useDebouncedSearch from "../../hooks/useDebouncedSearch";
+import useListFilters from "../../hooks/useListFilters";
 import { scrollToSection } from "../../utils/scroll.util";
 
 import resourceApi from "../../api/resource.api";
@@ -14,29 +13,8 @@ import resourceApi from "../../api/resource.api";
 const fetchStats = async () => (await resourceApi.getStats()).data;
 
 const ResourcePage = () => {
-  // Filters live in the URL, so they survive a reload or coming back from a detail page.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const typeParam = searchParams.get("type");
-  const type = RESOURCE_TYPES.some((item) => item.value === typeParam) ? typeParam : "";
-  const keyword = searchParams.get("search") ?? "";
-  const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1);
-
-  const updateParams = useCallback(
-    (changes) => {
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
-          return next;
-        },
-        { replace: true, preventScrollReset: true },
-      );
-    },
-    [setSearchParams],
-  );
-
-  const commitSearch = useCallback((value) => updateParams({ search: value, page: null }), [updateParams]);
-  const [search, setSearch] = useDebouncedSearch(keyword, commitSearch);
+  const { type, keyword, page, search, hasFilters, setSearch, setType, setPage, clearFilters } =
+    useListFilters(RESOURCE_TYPES);
 
   const fetchResources = useCallback(async () => {
     const response = await resourceApi.list({
@@ -54,13 +32,8 @@ const ResourcePage = () => {
   const { data, error, loading, reload } = useAsyncData(fetchResources);
 
   const handlePageChange = (value) => {
-    updateParams({ page: value > 1 ? value : null });
+    setPage(value);
     scrollToSection("resource-list");
-  };
-
-  const handleClearFilters = () => {
-    setSearch("");
-    updateParams({ type: null, search: null, page: null });
   };
 
   return (
@@ -70,7 +43,7 @@ const ResourcePage = () => {
         type={type}
         search={search}
         stats={stats}
-        onTypeChange={(value) => updateParams({ type: value, page: null })}
+        onTypeChange={setType}
         onSearchChange={setSearch}
       />
       <section id="resource-list" className="home-container resource-section" aria-label="Resources">
@@ -79,9 +52,9 @@ const ResourcePage = () => {
           loading={loading}
           error={error}
           page={page}
-          hasFilters={Boolean(type || keyword || page > 1)}
+          hasFilters={hasFilters}
           onPageChange={handlePageChange}
-          onClearFilters={handleClearFilters}
+          onClearFilters={clearFilters}
           onRetry={reload}
         />
       </section>

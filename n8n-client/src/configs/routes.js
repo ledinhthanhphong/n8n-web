@@ -44,5 +44,6 @@ export const ROUTES_GEN = {
   blogUpdate: (id) => `/admin/blogs/${id}/update`,
   articleDetail: (slug) => `/articles/${slug}`,
   blogDetail: (slug) => `/blogs/${slug}`,
+  blogSearch: (keyword) => `/blog?search=${encodeURIComponent(keyword)}`,
   resourceDetail: (slug) => `/resources/${slug}`,
 };

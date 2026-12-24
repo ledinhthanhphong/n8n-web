@@ -1,4 +1,6 @@
+import { BLOG_SEARCH_FIELDS } from "../configs/enum.js";
 import Blog from "../models/blog.model.js";
+import { applySearch } from "../utils/query.util.js";
 
 export const blogService = {
   async create(payload) {
@@ -18,38 +20,17 @@ export const blogService = {
   async getAll(query) {
     const { page = 1, limit = 10, type, keyword, status, is_featured } = query;
 
-    const filter = {};
+    const conditions = {};
 
-    if (type) filter.type = type;
+    if (type) conditions.type = type;
 
-    if (status) filter.status = status;
+    if (status) conditions.status = status;
 
     if (is_featured !== undefined) {
-      filter.is_featured = is_featured === "true";
+      conditions.is_featured = is_featured === "true";
     }
 
-    if (keyword) {
-      filter.$or = [
-        {
-          title: {
-            $regex: keyword,
-            $options: "i",
-          },
-        },
-        {
-          excerpt: {
-            $regex: keyword,
-            $options: "i",
-          },
-        },
-        {
-          tags: {
-            $regex: keyword,
-            $options: "i",
-          },
-        },
-      ];
-    }
+    const filter = applySearch(conditions, keyword, BLOG_SEARCH_FIELDS);
 
     const skip = (Number(page) - 1) * Number(limit);
 

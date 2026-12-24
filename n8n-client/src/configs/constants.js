@@ -1,8 +1,10 @@
 import {
+  BriefcaseBusiness,
   Download,
   Globe,
   Home,
   Mail,
+  Newspaper,
   Phone,
   Search,
   Settings,
@@ -106,26 +108,6 @@ export const RESOURCE_INITIAL_VALUES = {
   external_url: "",
   is_featured: false,
 };
-
-export const UI = {
-  bg: "#000000",
-  panel: "#242421",
-  panel2: "#2B2B28",
-  border: "rgba(255,255,255,0.16)",
-  muted: "#9A9894",
-  text: "#F5F3EE",
-  sub: "#C9C5BF",
-  purple: "#5B4AC8",
-  green: "#159F7B",
-  orange: "#E35A32",
-};
-
-export const FILTERS = [
-  { label: "All", value: "" },
-  { label: "CASE STUDY", value: "case_study" },
-  { label: "UPDATE NEWS", value: "update_news" },
-  { label: "TECHNICAL GUIDE", value: "technical_guide" },
-];
 
 export const faqs = [
   {
@@ -527,8 +509,12 @@ export const BLOG_INITIAL_VALUES = {
   published_at: "",
 };
 
-export const BLOG_TYPE_COLORS = {
-  case_study: "#60a5fa",
-  news_update: "#34d399",
-  technical_guide: "#fbbf24",
-};
+export const BLOG_TYPES = [
+  { value: "case_study", label: "Case study", icon: BriefcaseBusiness, color: "#38bdf8" },
+  { value: "update_news", label: "Update news", icon: Newspaper, color: "#34d399" },
+  { value: "technical_guide", label: "Technical guide", icon: Code2, color: "#fbbf24" },
+];
+
+export const BLOG_PAGE_SIZE = 9;
+export const BLOG_RELATED_LIMIT = 3;
+export const BLOG_TOPIC_LIMIT = 12;

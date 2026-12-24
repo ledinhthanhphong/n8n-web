@@ -1,9 +1,7 @@
 import * as Yup from "yup";
 
 import LANGUAGE from "../utils/language.util";
-import { FILTERS } from "../configs/constants";
-
-const BLOG_TYPES = FILTERS.map((item) => item.value).filter(Boolean);
+import { BLOG_TYPES } from "../configs/constants";
 
 export const blogValidationSchema = Yup.object({
   title: Yup.string()
@@ -53,7 +51,7 @@ export const blogValidationSchema = Yup.object({
 
   type: Yup.string()
     .oneOf(
-      FILTERS.map((item) => item.value).filter(Boolean),
+      BLOG_TYPES.map((item) => item.value),
       "Invalid blog type",
     )
     .required(LANGUAGE.FIELD_REQUIRED("Blog type")),
