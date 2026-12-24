@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 
 import { COLORS } from "../components/common/Colors";
+import { ROUTES } from "./routes";
 
 export const API_URL =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:5000/api/v1/";
@@ -133,12 +134,12 @@ export const faqs = [
 ];
 
 export const STACKS = [
-  { icon: Bot, label: "AI Automation", color: "#14b8a6" },
-  { icon: Workflow, label: "n8n Workflows", color: "#818cf8" },
-  { icon: Code2, label: "API Integration", color: "#fb923c" },
-  { icon: Database, label: "Database Systems", color: "#f472b6" },
-  { icon: Cpu, label: "Server Scripts", color: "#14b8a6" },
-  { icon: Layers3, label: "Scalable Architecture", color: "#818cf8" },
+  { icon: Bot, label: "AI Automation" },
+  { icon: Workflow, label: "n8n Workflows" },
+  { icon: Code2, label: "API Integration" },
+  { icon: Database, label: "Database Systems" },
+  { icon: Cpu, label: "Server Scripts" },
+  { icon: Layers3, label: "Scalable Architecture" },
 ];
 
 export const STATS = [
@@ -151,7 +152,6 @@ export const STATS = [
 export const SERVICES = [
   {
     icon: Workflow,
-    tag: "01",
     title: "Workflow Marketplace",
     description:
       "Explore a growing library of premium n8n workflows built for real business use cases — from AI content pipelines and CRM automation to e-commerce, marketing, and internal operations.",
@@ -161,14 +161,12 @@ export const SERVICES = [
       "Detailed setup documentation",
       "One-click JSON import",
     ],
-    accent: "#14b8a6",
-    glow: "rgba(20,184,166,0.07)",
-    borderHover: "rgba(20,184,166,0.38)",
+    color: "#2dd4bf",
+    path: ROUTES.HOME,
+    linkLabel: "Browse workflows",
   },
-
   {
     icon: Settings2,
-    tag: "02",
     title: "Custom Automation Solutions",
     description:
       "For businesses with unique processes, we design tailored automation systems based on your workflows, APIs, infrastructure, and operational goals.",
@@ -178,14 +176,12 @@ export const SERVICES = [
       "Database and server automation",
       "End-to-end delivery support",
     ],
-    accent: "#818cf8",
-    glow: "rgba(129,140,248,0.07)",
-    borderHover: "rgba(129,140,248,0.38)",
+    color: "#a78bfa",
+    path: ROUTES.CUSTOM_BUILT,
+    linkLabel: "Request a custom build",
   },
-
   {
     icon: BookOpen,
-    tag: "03",
     title: "Resources & Technical Tools",
     description:
       "Access practical documentation, deployment guides, scripts, and best practices to keep your automation systems stable, scalable, and easy to maintain.",
@@ -195,14 +191,12 @@ export const SERVICES = [
       "Backup and server scripts",
       "Community knowledge sharing",
     ],
-    accent: "#fb923c",
-    glow: "rgba(251,146,60,0.07)",
-    borderHover: "rgba(251,146,60,0.38)",
+    color: "#fbbf24",
+    path: ROUTES.RESOURCES,
+    linkLabel: "Explore resources",
   },
-
   {
     icon: MessageCircle,
-    tag: "04",
     title: "Blog & Automation Insights",
     description:
       "Learn how modern automation improves productivity through case studies, technical tutorials, AI integration guides, and n8n workflow optimization tips.",
@@ -212,9 +206,9 @@ export const SERVICES = [
       "AI integration tutorials",
       "Security and performance tips",
     ],
-    accent: "#f472b6",
-    glow: "rgba(244,114,182,0.07)",
-    borderHover: "rgba(244,114,182,0.38)",
+    color: "#38bdf8",
+    path: ROUTES.BLOG,
+    linkLabel: "Read the blog",
   },
 ];
 
