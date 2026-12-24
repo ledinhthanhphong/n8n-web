@@ -15,6 +15,7 @@ const ArticlePurchase = ({ article }) => {
   const [paying, setPaying] = useState(false);
   const [order, setOrder] = useState(null);
   const [paid, setPaid] = useState(false);
+  const [workflowUrl, setWorkflowUrl] = useState(null);
 
   useEffect(() => {
     if (!paying) return undefined;
@@ -26,6 +27,7 @@ const ArticlePurchase = ({ article }) => {
         if (ignore || data.status !== "paid") return;
 
         setPaid(true);
+        setWorkflowUrl(data.article?.workflow);
         setPaying(false);
         showSuccess("Payment received. Your workflow is ready to download.");
       } catch (error) {
@@ -69,8 +71,8 @@ const ArticlePurchase = ({ article }) => {
       </p>
       <p className="article-purchase__note">One-time payment, lifetime access</p>
 
-      {paid && article.workflow ? (
-        <a className="home-btn home-btn--primary" href={article.workflow} target="_blank" rel="noopener noreferrer">
+      {workflowUrl ? (
+        <a className="home-btn home-btn--primary" href={workflowUrl} target="_blank" rel="noopener noreferrer">
           <Download size={17} />
           Download workflow
         </a>

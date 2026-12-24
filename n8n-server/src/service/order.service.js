@@ -49,7 +49,12 @@ export const orderService = {
   },
 
   async getById(id) {
-    return ensureFound(await Order.findById(id).populate("article").lean());
+    const order = ensureFound(await Order.findById(id).populate("article").lean());
+
+    // The download link is released only once the order is paid.
+    if (order.status !== ORDER_STATUS.PAID) delete order.article?.workflow;
+
+    return order;
   },
 
   async markPaid(id) {

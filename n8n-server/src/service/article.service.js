@@ -15,6 +15,9 @@ import { uploadImage, uploadRawFile } from "../utils/uploadToCloudinary.js";
 const IMAGE_FOLDER = "articles/images";
 const WORKFLOW_FOLDER = "articles/workflows";
 
+// The workflow file is the paid product; buyers get it through their order.
+const PUBLIC_FIELDS = "-workflow";
+
 const buildSlugPrompt = (title) => `
 You are a world-class SEO copywriter and growth marketer.
 
@@ -73,6 +76,22 @@ const suggestSlug = async (title) => {
   }
 };
 
+const findPage = async ({ page, limit, search, ...conditions }, fields) => {
+  const filter = applySearch(conditions, search, ARTICLE_SEARCH_FIELDS);
+
+  const [articles, total] = await Promise.all([
+    Article.find(filter)
+      .select(fields)
+      .sort(ARTICLE_SORT)
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    Article.countDocuments(filter),
+  ]);
+
+  return { posts: articles.map(withPricing), total };
+};
+
 export const articleService = {
   async create(payload, files, userId) {
     if (!files?.image && !payload.image) throw AppError.badRequest(messageRequired("Image"));
@@ -89,25 +108,14 @@ export const articleService = {
     return withPricing(article.toObject());
   },
 
-  async getAll({ page, limit, search, ...conditions }) {
-    const filter = applySearch(conditions, search, ARTICLE_SEARCH_FIELDS);
-
-    const [articles, total] = await Promise.all([
-      Article.find(filter)
-        .sort(ARTICLE_SORT)
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      Article.countDocuments(filter),
-    ]);
-
-    return { posts: articles.map(withPricing), total };
+  async getPublished(query) {
+    return findPage({ ...query, status: ARTICLE_STATUS.PUBLISHED }, PUBLIC_FIELDS);
   },
 
   // The counts follow the search but not the status.
   async getAllWithCounts(query) {
     const [list, counts] = await Promise.all([
-      this.getAll(query),
+      findPage(query),
       countByStatus(Article, applySearch({}, query.search, ARTICLE_SEARCH_FIELDS)),
     ]);
 
@@ -119,7 +127,9 @@ export const articleService = {
   },
 
   async getPublishedBySlug(slug) {
-    const article = await Article.findOne({ slug, status: ARTICLE_STATUS.PUBLISHED }).lean();
+    const article = await Article.findOne({ slug, status: ARTICLE_STATUS.PUBLISHED })
+      .select(PUBLIC_FIELDS)
+      .lean();
 
     return withPricing(ensureFound(article));
   },

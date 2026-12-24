@@ -1,4 +1,4 @@
-import { ARTICLE_STATUS, USER_ROLE } from "../configs/enum.js";
+import { USER_ROLE } from "../configs/enum.js";
 import { ApiResponse } from "../configs/response.js";
 import { articleService } from "../service/article.service.js";
 
@@ -13,11 +13,11 @@ export const articleController = {
   async getAll(req, res) {
     const query = req.validatedQuery;
 
-    // Drafts and their counts are only visible to admins.
+    // Drafts, counts and workflow files are only visible to admins.
     const data =
       req.user?.role === USER_ROLE.ADMIN
         ? await articleService.getAllWithCounts(query)
-        : await articleService.getAll({ ...query, status: ARTICLE_STATUS.PUBLISHED });
+        : await articleService.getPublished(query);
 
     return ApiResponse.OK(res, { success: true, ...data });
   },
