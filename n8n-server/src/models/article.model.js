@@ -1,9 +1,11 @@
 import { Schema, model } from "mongoose";
 
+import { ARTICLE_BADGES, ARTICLE_STATUS } from "../configs/enum.js";
+
 const articleSchema = new Schema(
   {
     title: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, unique: true, index: true },
+    slug: { type: String, required: true, unique: true },
 
     description: { type: String, required: true },
 
@@ -29,8 +31,8 @@ const articleSchema = new Schema(
 
     status: {
       type: String,
-      enum: ["draft", "published"],
-      default: "draft",
+      enum: Object.values(ARTICLE_STATUS),
+      default: ARTICLE_STATUS.DRAFT,
     },
 
     image: {
@@ -51,7 +53,7 @@ const articleSchema = new Schema(
 
     badge: {
       type: String,
-      enum: ["hot", "new", "sale", "featured", "best-seller", "none"],
+      enum: ARTICLE_BADGES,
       default: "none",
     },
 
@@ -77,23 +79,7 @@ const articleSchema = new Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
   },
 );
-
-articleSchema.virtual("price_formatted").get(function () {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(this.final_price ?? this.price);
-});
-
-articleSchema.virtual("original_price_formatted").get(function () {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(this.price);
-});
 
 export default model("Article", articleSchema);

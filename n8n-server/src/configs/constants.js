@@ -1,29 +1,45 @@
-import { config as dotenvConfig } from "dotenv";
+import { config as loadEnv } from "dotenv";
 
-// Default to 'development' when NODE_ENV is not set so .env.development loads during local dev
-const env = process.env.NODE_ENV || "development";
-dotenvConfig({ path: `.env.${env}` });
+const { env } = process;
+const NODE_ENV = env.NODE_ENV || "development";
 
+loadEnv({ path: `.env.${NODE_ENV}`, quiet: true });
+
+const DEFAULT_ORIGINS = "http://127.0.0.1:3000,http://localhost:3000";
+
+// The only place that reads environment variables.
 export const CONSTANTS = {
-  LOG_LEVEL: process.env.LOG_LEVEL || "info",
-  USER_ROLE: ["admin", "user"],
-  /* DATABASE */
-  // Accept either MONGO_URI (preferred) or MONGODB_URI (common in some setups)
-  MONGO_URI: process.env.MONGO_URI || process.env.MONGODB_URI,
   /* COMMON */
-  NODE_ENV: process.env.NODE_ENV,
-  PORT: process.env.PORT || 5000,
-  SESSION_SECRET: process.env.SESSION_SECRET,
-  COOKIE_SECRET: process.env.COOKIE_SECRET,
-  SESSION_NAME: process.env.SESSION_NAME || "session",
-  SESSION_MAX_AGE: process.env.SESSION_MAX_AGE || 30 * 60 * 1000,
+  NODE_ENV,
+  IS_PRODUCTION: NODE_ENV === "production",
+  PORT: env.PORT || 5000,
+  LOG_LEVEL: env.LOG_LEVEL || "info",
+  MAX_REQUEST_SIZE: "10mb",
+  ALLOWED_ORIGINS: (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(",").map((origin) => origin.trim()),
+  /* DATABASE */
+  MONGO_URI: env.MONGO_URI || env.MONGODB_URI,
   /* JWT */
-  JWT_SECRET_KEY: process.env.JWT_SECRET_KEY,
+  JWT_SECRET_KEY: env.JWT_SECRET_KEY,
   JWT_EXPIRES_SIGNIN: "30d",
-  JWT_EXPIRES_RESET_PASS: "1d",
-  /* CORS */
-  ALLOWED_ORIGINS: [
-    "http://127.0.0.1:3000",
-    "http://localhost:3000",
-  ],
+  /* DEFAULT ADMIN */
+  ADMIN_EMAIL: env.ADMIN_EMAIL || "admin@example.com",
+  ADMIN_PASSWORD: env.ADMIN_PASSWORD || "admin@example.com",
+  /* OPENAI */
+  OPENAI_API_KEY: env.OPENAI_API_KEY,
+  OPENAI_MODEL: "gpt-4.1-mini",
+  /* CLOUDINARY */
+  CLOUD_NAME: env.CLOUD_NAME,
+  CLOUD_API_KEY: env.CLOUD_API_KEY,
+  CLOUD_API_SECRET: env.CLOUD_API_SECRET,
+  /* EMAIL */
+  EMAIL_USER: env.EMAIL_USER,
+  EMAIL_PASS: env.EMAIL_PASS,
+  EMAIL_RECEIVER: env.EMAIL_RECEIVER,
+  /* PAYMENT */
+  USD_TO_VND: 26000,
+  BANK: {
+    bankName: "BIDV",
+    accountName: "Lê Đình Thanh Phong",
+    accountNumber: "1320566390",
+  },
 };

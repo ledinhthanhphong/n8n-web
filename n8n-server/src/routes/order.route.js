@@ -1,15 +1,17 @@
 import express from "express";
-import {
-  createOrder,
-  getOrder,
-  markOrderPaid,
-} from "../controllers/order.controller.js";
+
+import { orderController } from "../controllers/order.controller.js";
+import { adminTokenRequired, optionalAuth } from "../middlewares/auth.middleware.js";
+import { validateRequest } from "../middlewares/validate.middleware.js";
+import { createOrderRequest } from "../requests/order.request.js";
 
 const router = express.Router();
 
-router.post("/", createOrder);
-router.get("/:id", getOrder);
+/* Public */
+router.post("/", optionalAuth, validateRequest(createOrderRequest), orderController.create);
+router.get("/:id", orderController.getById);
 
-router.patch("/:id/paid", markOrderPaid);
+/* Admin */
+router.patch("/:id/paid", adminTokenRequired, orderController.markPaid);
 
 export default router;

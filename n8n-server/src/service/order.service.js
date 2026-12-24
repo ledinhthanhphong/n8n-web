@@ -1,52 +1,66 @@
-import Order from "../models/order.model.js";
+import { randomBytes } from "node:crypto";
+
+import { CONSTANTS } from "../configs/constants.js";
+import { ARTICLE_STATUS, ORDER_STATUS } from "../configs/enum.js";
+import { messageNotFound } from "../configs/messages.js";
 import Article from "../models/article.model.js";
+import Order from "../models/order.model.js";
+import { AppError } from "../utils/app-error.js";
+import { getFinalPrice } from "../utils/price.util.js";
 
-const BANK_INFO = {
-  bankName: "BIDV",
-  accountName: "Lê Đình Thanh Phong",
-  accountNumber: "1320566390",
+const { BANK, USD_TO_VND } = CONSTANTS;
+
+const generateTransferCode = () => randomBytes(4).toString("hex").toUpperCase();
+
+const buildQrUrl = (amount, transferCode) =>
+  `https://img.vietqr.io/image/${BANK.bankName}-${BANK.accountNumber}-compact.png` +
+  `?amount=${amount}&addInfo=${transferCode}&accountName=${encodeURIComponent(BANK.accountName)}`;
+
+const ensureFound = (order) => {
+  if (!order) throw AppError.notFound(messageNotFound("Order"));
+  return order;
 };
 
-const USD_TO_VND = 26000;
+export const orderService = {
+  async create(articleId, userId) {
+    const article = await Article.findOne({
+      _id: articleId,
+      status: ARTICLE_STATUS.PUBLISHED,
+    }).lean();
+    if (!article) throw AppError.notFound(messageNotFound("Article"));
 
-const generateTransferCode = () =>
-  `${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+    const order = await Order.create({
+      article: article._id,
+      user: userId,
+      amount: getFinalPrice(article.price, article.discount),
+      transferCode: generateTransferCode(),
+    });
+    const transferAmount = Math.round(order.amount * USD_TO_VND);
 
-export const createOrder = async (articleId, userId) => {
-  const article = await Article.findById(articleId);
+    return {
+      orderId: order._id,
+      amount: order.amount,
+      transferAmount,
+      transferCode: order.transferCode,
+      qrUrl: buildQrUrl(transferAmount, order.transferCode),
+      bank: BANK,
+      status: order.status,
+    };
+  },
 
-  if (!article) {
-    return null;
-  }
+  async getById(id) {
+    return ensureFound(await Order.findById(id).populate("article").lean());
+  },
 
-  const amountUsd =
-    parseFloat((article.price_formatted || "").replace("$", "")) ||
-    Number(article.price) ||
-    0;
-  const amountVnd = Math.round(amountUsd * USD_TO_VND);
+  async markPaid(id) {
+    const order = await Order.findByIdAndUpdate(
+      id,
+      { status: ORDER_STATUS.PAID, paidAt: new Date() },
+      { returnDocument: "after" },
+    )
+      .populate("article")
+      .lean();
 
-  const order = await Order.create({
-    article: article._id,
-    user: userId,
-    amount: amountUsd,
-    transferAmount: amountVnd,
-    transferCode: generateTransferCode(),
-  });
-
-  return { order, amountVnd, bank: BANK_INFO };
-};
-
-export const getOrderById = async (id) => {
-  return await Order.findById(id).populate("article");
-};
-
-export const markOrderPaid = async (id) => {
-  return await Order.findByIdAndUpdate(
-    id,
-    {
-      status: "paid",
-      paidAt: new Date(),
-    },
-    { new: true },
-  ).populate("article");
+    return ensureFound(order);
+  },
 };

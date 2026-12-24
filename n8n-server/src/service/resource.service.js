@@ -2,7 +2,7 @@ import { RESOURCE_SEARCH_FIELDS, RESOURCE_SORTS, RESOURCE_STATUS } from "../conf
 import { messageExisted, messageNotFound } from "../configs/messages.js";
 import Resource from "../models/resource.model.js";
 import { AppError } from "../utils/app-error.js";
-import { applySearch } from "../utils/query.util.js";
+import { applySearch, buildPagination, countByStatus } from "../utils/query.util.js";
 import { uploadImage } from "../utils/uploadToCloudinary.js";
 
 const THUMBNAIL_FOLDER = "resources/thumbnails";
@@ -44,15 +44,7 @@ export const resourceService = {
       Resource.countDocuments(filter),
     ]);
 
-    return {
-      items,
-      pagination: {
-        page,
-        limit,
-        total,
-        total_pages: Math.ceil(total / limit),
-      },
-    };
+    return { items, pagination: buildPagination(page, limit, total) };
   },
 
   // The counts follow every filter except the status itself.
@@ -63,13 +55,12 @@ export const resourceService = {
     );
     const filter = applySearch(conditions, keyword, RESOURCE_SEARCH_FIELDS);
 
-    const [list, all, published] = await Promise.all([
+    const [list, counts] = await Promise.all([
       this.getAll(query),
-      Resource.countDocuments(filter),
-      Resource.countDocuments({ ...filter, status: RESOURCE_STATUS.PUBLISHED }),
+      countByStatus(Resource, filter),
     ]);
 
-    return { ...list, counts: { all, published, draft: all - published } };
+    return { ...list, counts };
   },
 
   async getPublishedStats() {

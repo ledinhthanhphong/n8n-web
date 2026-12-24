@@ -1,56 +1,33 @@
 import express from "express";
-import * as controller from "../controllers/article.controller.js";
-import { adminTokenRequired } from "../middlewares/auth.middleware.js";
-import { validateRequest } from "../middlewares/validate.middleware.js";
+
+import { articleController } from "../controllers/article.controller.js";
+import { adminTokenRequired, optionalAuth } from "../middlewares/auth.middleware.js";
+import { uploadArticleFiles } from "../middlewares/upload.middleware.js";
+import { validateQuery, validateRequest } from "../middlewares/validate.middleware.js";
 import {
-  createArticleSchema,
-  updateArticleSchema,
+  createArticleRequest,
+  createCategoryRequest,
+  generateSlugRequest,
+  listArticleRequest,
+  updateArticleRequest,
 } from "../requests/article.request.js";
-import { upload } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
-router.get("/", controller.getList);
-router.get("/categories", controller.getCategories);
-router.get("/slug/:slug", controller.getBySlug);
-router.get("/:id", controller.getDetail);
+/* Public */
+router.get("/", optionalAuth, validateQuery(listArticleRequest), articleController.getAll);
+router.get("/categories", articleController.getCategories);
+router.get("/slug/:slug", articleController.getBySlug);
 
-router.post("/generate-slug", adminTokenRequired, controller.generateSlugAI);
+/* Admin */
+router.use(adminTokenRequired);
 
-router.post(
-  "/",
-  adminTokenRequired,
-  (req, res, next) => {
-    const isMultipart = req.headers["content-type"]?.includes(
-      "multipart/form-data",
-    );
+router.post("/generate-slug", validateRequest(generateSlugRequest), articleController.generateSlug);
+router.post("/categories", validateRequest(createCategoryRequest), articleController.createCategory);
 
-    if (isMultipart) {
-      return upload.fields([
-        { name: "image", maxCount: 1 },
-        { name: "workflow", maxCount: 1 },
-      ])(req, res, next);
-    }
-
-    next();
-  },
-  validateRequest(createArticleSchema),
-  controller.create,
-);
-
-router.post("/categories", adminTokenRequired, controller.createCategory);
-
-router.put(
-  "/:id",
-  adminTokenRequired,
-  upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "workflow", maxCount: 1 },
-  ]),
-  validateRequest(updateArticleSchema),
-  controller.update,
-);
-
-router.delete("/:id", adminTokenRequired, controller.remove);
+router.get("/:id", articleController.getById);
+router.post("/", uploadArticleFiles, validateRequest(createArticleRequest), articleController.create);
+router.put("/:id", uploadArticleFiles, validateRequest(updateArticleRequest), articleController.update);
+router.delete("/:id", articleController.remove);
 
 export default router;

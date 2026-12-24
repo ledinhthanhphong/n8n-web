@@ -2,7 +2,7 @@ import { BLOG_SEARCH_FIELDS, BLOG_SORT, BLOG_STATUS } from "../configs/enum.js";
 import { messageExisted, messageNotFound } from "../configs/messages.js";
 import Blog from "../models/blog.model.js";
 import { AppError } from "../utils/app-error.js";
-import { applySearch } from "../utils/query.util.js";
+import { applySearch, buildPagination, countByStatus } from "../utils/query.util.js";
 import { uploadImage } from "../utils/uploadToCloudinary.js";
 
 const THUMBNAIL_FOLDER = "blogs/thumbnails";
@@ -44,15 +44,7 @@ export const blogService = {
       Blog.countDocuments(filter),
     ]);
 
-    return {
-      items,
-      pagination: {
-        page,
-        limit,
-        total,
-        total_pages: Math.ceil(total / limit),
-      },
-    };
+    return { items, pagination: buildPagination(page, limit, total) };
   },
 
   // The counts follow every filter except the status itself.
@@ -63,13 +55,12 @@ export const blogService = {
     );
     const filter = applySearch(conditions, keyword, BLOG_SEARCH_FIELDS);
 
-    const [list, all, published] = await Promise.all([
+    const [list, counts] = await Promise.all([
       this.getAll(query),
-      Blog.countDocuments(filter),
-      Blog.countDocuments({ ...filter, status: BLOG_STATUS.PUBLISHED }),
+      countByStatus(Blog, filter),
     ]);
 
-    return { ...list, counts: { all, published, draft: all - published } };
+    return { ...list, counts };
   },
 
   async getById(id) {

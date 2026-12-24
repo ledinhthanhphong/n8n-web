@@ -7,12 +7,10 @@ const IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 const options = {
   storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 5 * 1024 * 1024,
-  },
+  limits: { fileSize: 5 * 1024 * 1024 },
 };
 
-export const upload = multer(options);
+const upload = multer(options);
 
 const imageUpload = multer({
   ...options,
@@ -24,3 +22,8 @@ const imageUpload = multer({
 
 // Requests that are not multipart/form-data pass through untouched.
 export const uploadSingleImage = (field) => imageUpload.single(field);
+
+export const uploadArticleFiles = upload.fields([
+  { name: "image", maxCount: 1 },
+  { name: "workflow", maxCount: 1 },
+]);

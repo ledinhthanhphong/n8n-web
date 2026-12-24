@@ -1,9 +1,11 @@
 import nodemailer from "nodemailer";
 
+import { CONSTANTS } from "./constants.js";
+
 export const mailTransporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: CONSTANTS.EMAIL_USER,
+    pass: CONSTANTS.EMAIL_PASS,
   },
 });

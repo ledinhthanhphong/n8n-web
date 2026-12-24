@@ -10,6 +10,25 @@ export const USER_STATUS = {
 
 export const USER_SEARCH_FIELDS = ["display_name", "email", "phone"];
 
+export const ARTICLE_STATUS = {
+  DRAFT: "draft",
+  PUBLISHED: "published",
+};
+
+export const ARTICLE_BADGES = ["hot", "new", "sale", "featured", "best-seller", "none"];
+
+// _id breaks ties so that pagination stays stable.
+export const ARTICLE_SORT = { createdAt: -1, _id: -1 };
+
+export const ARTICLE_SEARCH_FIELDS = ["title"];
+
+export const ORDER_STATUS = {
+  PENDING: "pending",
+  PAID: "paid",
+  EXPIRED: "expired",
+  CANCELLED: "cancelled",
+};
+
 export const RESOURCE_TYPES = {
   DOCUMENTATION: "documentation",
   TOOL_SCRIPT: "tool_script",

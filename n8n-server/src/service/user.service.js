@@ -1,9 +1,12 @@
+import { CONSTANTS } from "../configs/constants.js";
 import { USER_ROLE, USER_SEARCH_FIELDS, USER_STATUS } from "../configs/enum.js";
+import { logger } from "../configs/logger.js";
 import { messageUser } from "../configs/messages.js";
 import { User } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
 import { generateRandomSalt, hashPassword, verifyPassword } from "../utils/hash.util.js";
-import { applySearch } from "../utils/query.util.js";
+import { jwtEncode } from "../utils/jwt.util.js";
+import { applySearch, buildPagination } from "../utils/query.util.js";
 
 // Admin accounts are never listed, edited or deleted through user management.
 const MANAGED_USERS = { role: { $ne: USER_ROLE.ADMIN } };
@@ -36,96 +39,124 @@ const ensureContactAvailable = async ({ email, phone }, excludedId) => {
   );
 };
 
-const save = async (user) => {
-  await user.save();
-  return user;
+const createCredentials = async (password) => {
+  const salt = generateRandomSalt();
+  return { salt, password: await hashPassword(password, salt) };
 };
 
-const findByEmailForAuth = async (email) => {
-  return await User.findOne({ email }).select("+password +salt");
+const createAccessToken = ({ id, email, role }) =>
+  jwtEncode({ sub: id, email, role }, CONSTANTS.JWT_SECRET_KEY, CONSTANTS.JWT_EXPIRES_SIGNIN);
+
+const resolveDisplayName = (user, { display_name, full_name, first_name, last_name }) => {
+  if (display_name || full_name) return display_name || full_name;
+  if (first_name || last_name) return `${user.last_name || ""} ${user.first_name || ""}`.trim();
+  return user.display_name;
 };
 
-const findByIdForAuth = async (id) => {
-  return await User.findById(id);
-};
+export const userService = {
+  /* Auth */
+  async findById(id) {
+    return User.findById(id);
+  },
 
-const create = async (data) => {
-  await ensureContactAvailable(data);
+  async login(email, password) {
+    const account = await User.findOne({ email }).select("+password +salt");
 
-  const user = await User.create(data);
+    // The same answer for both cases does not reveal which emails are registered.
+    if (!account || !(await verifyPassword(password, account.password, account.salt))) {
+      throw AppError.badRequest(messageUser.USER_LOGIN_FAILED);
+    }
+    if (account.status === USER_STATUS.INACTIVE) {
+      throw AppError.forbidden(messageUser.USER_INACTIVE);
+    }
 
-  // Read again so that the password and salt are left out.
-  return User.findById(user._id);
-};
+    // Read again so that the password and salt are left out.
+    return { user: await User.findById(account.id), access_token: createAccessToken(account) };
+  },
 
-const findOne = async (query) => {
-  const user = await User.findOne(query);
-  return user;
-};
+  async register({ full_name, password, ...data }) {
+    await ensureContactAvailable(data);
 
-const list = async ({ page, limit, search, status }) => {
-  const filter = applySearch(MANAGED_USERS, search, USER_SEARCH_FIELDS);
+    const user = await User.create({
+      ...data,
+      ...(await createCredentials(password)),
+      display_name: full_name,
+      role: USER_ROLE.USER,
+    });
 
-  const [items, all, inactive] = await Promise.all([
-    User.find({ ...filter, ...STATUS_FILTERS[status] })
-      .sort({ created_at: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    User.countDocuments(filter),
-    User.countDocuments({ ...filter, ...STATUS_FILTERS[USER_STATUS.INACTIVE] }),
-  ]);
+    // Read again so that the password and salt are left out.
+    return User.findById(user.id);
+  },
 
-  const counts = { all, active: all - inactive, inactive };
-  const total = counts[status ?? "all"];
+  async ensureAdminExists() {
+    if (await User.exists({ role: USER_ROLE.ADMIN })) return;
 
-  return {
-    items,
-    counts,
-    pagination: { page, limit, total, total_pages: Math.ceil(total / limit) },
-  };
-};
+    await User.create({
+      ...(await createCredentials(CONSTANTS.ADMIN_PASSWORD)),
+      email: CONSTANTS.ADMIN_EMAIL,
+      first_name: "System",
+      last_name: "Administrator",
+      display_name: "System Administrator",
+      role: USER_ROLE.ADMIN,
+    });
+    logger.warn("Default admin account created. Change its password after the first login.");
+  },
 
-const getManaged = async (id) => {
-  return ensureFound(await User.findOne({ _id: id, ...MANAGED_USERS }));
-};
+  /* Profile */
+  async updateProfile(user, data) {
+    await ensureContactAvailable(data, user.id);
 
-const updateManaged = async (id, data) => {
-  await ensureContactAvailable(data, id);
+    user.set(data);
+    user.display_name = resolveDisplayName(user, data);
 
-  const user = await User.findOneAndUpdate({ _id: id, ...MANAGED_USERS }, data, {
-    returnDocument: "after",
-    runValidators: true,
-  });
+    return user.save();
+  },
 
-  return ensureFound(user);
-};
+  async changePassword(id, oldPassword, newPassword) {
+    const user = ensureFound(await User.findById(id).select("+password +salt"));
 
-const removeManaged = async (id) => {
-  return ensureFound(await User.findOneAndDelete({ _id: id, ...MANAGED_USERS }));
-};
+    if (!(await verifyPassword(oldPassword, user.password, user.salt))) {
+      throw AppError.badRequest(messageUser.PASSWORD_OLD_INCORRECT);
+    }
 
-const changePassword = async (id, oldPassword, newPassword) => {
-  const user = ensureFound(await User.findById(id).select("+password +salt"));
+    user.set(await createCredentials(newPassword));
+    await user.save();
+  },
 
-  if (!(await verifyPassword(oldPassword, user.password, user.salt))) {
-    throw AppError.badRequest(messageUser.PASSWORD_OLD_INCORRECT);
-  }
+  /* User management */
+  async list({ page, limit, search, status }) {
+    const filter = applySearch(MANAGED_USERS, search, USER_SEARCH_FIELDS);
 
-  user.salt = generateRandomSalt();
-  user.password = await hashPassword(newPassword, user.salt);
-  await user.save();
-};
+    const [items, all, inactive] = await Promise.all([
+      User.find({ ...filter, ...STATUS_FILTERS[status] })
+        .sort({ created_at: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+      User.countDocuments(filter),
+      User.countDocuments({ ...filter, ...STATUS_FILTERS[USER_STATUS.INACTIVE] }),
+    ]);
 
-export default {
-  ensureContactAvailable,
-  changePassword,
-  save,
-  create,
-  findOne,
-  list,
-  getManaged,
-  updateManaged,
-  removeManaged,
-  findByEmailForAuth,
-  findByIdForAuth,
+    const counts = { all, active: all - inactive, inactive };
+
+    return { items, counts, pagination: buildPagination(page, limit, counts[status ?? "all"]) };
+  },
+
+  async getManaged(id) {
+    return ensureFound(await User.findOne({ _id: id, ...MANAGED_USERS }));
+  },
+
+  async updateManaged(id, data) {
+    await ensureContactAvailable(data, id);
+
+    const user = await User.findOneAndUpdate({ _id: id, ...MANAGED_USERS }, data, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+
+    return ensureFound(user);
+  },
+
+  async removeManaged(id) {
+    return ensureFound(await User.findOneAndDelete({ _id: id, ...MANAGED_USERS }));
+  },
 };

@@ -1,64 +1,39 @@
 import { CONSTANTS } from "../configs/constants.js";
-import { USER_STATUS } from "../configs/enum.js";
-import { messageUser } from "../configs/messages.js";
-import userService from "../service/user.service.js";
+import { USER_ROLE, USER_STATUS } from "../configs/enum.js";
+import { messageGeneral } from "../configs/messages.js";
+import { userService } from "../service/user.service.js";
+import { AppError } from "../utils/app-error.js";
 import { jwtDecode } from "../utils/jwt.util.js";
-import { ApiResponse } from "./../configs/response.js";
 
-const extractToken = (authorizationHeader) => {
-  if (!authorizationHeader?.startsWith("Bearer ")) return null;
-  return authorizationHeader.split(" ")[1];
+const BEARER_PREFIX = "Bearer ";
+
+// Resolves to null when the token is missing, invalid or belongs to an inactive user.
+const getRequestUser = async ({ headers: { authorization } }) => {
+  if (!authorization?.startsWith(BEARER_PREFIX)) return null;
+
+  const payload = jwtDecode(authorization.slice(BEARER_PREFIX.length), CONSTANTS.JWT_SECRET_KEY);
+  if (!payload?.sub) return null;
+
+  const user = await userService.findById(payload.sub);
+  return user?.status === USER_STATUS.INACTIVE ? null : user;
 };
 
-const getUserFromToken = async (token) => {
-  const decoded = jwtDecode(token, CONSTANTS.JWT_SECRET_KEY);
-  if (!decoded?.sub) return null;
+const tokenRequired = (requiredRole) => async (req, _res, next) => {
+  const user = await getRequestUser(req);
 
-  const user = await userService.findByIdForAuth(decoded.sub);
-  if (!user || user.status === USER_STATUS.INACTIVE) return null;
-
-  delete user.reset_password_token;
-  return user;
-};
-
-// Middleware yêu cầu login
-const tokenRequired = (requiredRole = null) => async (req, res, next) => {
-  try {
-    const token = extractToken(req.headers.authorization);
-    if (!token) return ApiResponse.Unauthorized(res);
-
-    const user = await getUserFromToken(token);
-    if (!user) return ApiResponse.Unauthorized(res);
-
-    if (requiredRole && user.role !== requiredRole) {
-      return ApiResponse.Forbidden(res, messageUser.ACCESS_DENIED);
-    }
-
-    req.user = user;
-    next();
-  } catch (err) {
-    ApiResponse.InternalServerError(res, err);
+  if (!user) throw AppError.unauthorized(messageGeneral.UNAUTHORIZED);
+  if (requiredRole && user.role !== requiredRole) {
+    throw AppError.forbidden(messageGeneral.ACCESS_DENIED);
   }
+
+  req.user = user;
+  next();
 };
 
-// Middleware optional
-export const optionalAuth = async (req, res, next) => {
-  try {
-    const token = extractToken(req.headers.authorization);
-    if (!token) {
-      req.user = null;
-      return next();
-    }
-
-    const user = await getUserFromToken(token);
-    req.user = user;
-    next();
-  } catch (err) {
-    ApiResponse.InternalServerError(res, err);
-  }
-};
-
-// Export
 export const allTokenRequired = tokenRequired();
-export const adminTokenRequired = tokenRequired("admin");
-export const userTokenRequired = tokenRequired("user");
+export const adminTokenRequired = tokenRequired(USER_ROLE.ADMIN);
+
+export const optionalAuth = async (req, _res, next) => {
+  req.user = await getRequestUser(req);
+  next();
+};

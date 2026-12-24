@@ -39,7 +39,7 @@ export const jwtDecode = (token, secret) => {
     // Verify the first layer data with the original secret
     const dataDecoded = jwt.verify(dataEncoded, secret);
     return dataDecoded;
-  } catch (_err) {
+  } catch {
     return null;
   }
 };

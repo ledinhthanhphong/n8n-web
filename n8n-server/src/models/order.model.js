@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+import { ORDER_STATUS } from "../configs/enum.js";
+
 const orderSchema = new mongoose.Schema(
   {
     article: {
@@ -22,8 +24,8 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "paid", "expired", "cancelled"],
-      default: "pending",
+      enum: Object.values(ORDER_STATUS),
+      default: ORDER_STATUS.PENDING,
     },
     paidAt: Date,
   },

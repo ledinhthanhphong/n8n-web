@@ -1,44 +1,26 @@
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export const buildSearchQuery = (search, fields = []) => {
-  if (!search?.trim() || !fields?.length) return null;
+export const applySearch = (conditions, search, fields) => {
+  const keyword = search?.trim();
+  if (!keyword) return conditions;
 
-  const keyword = search.trim();
-  const escapedKeyword = escapeRegExp(keyword);
-  const regex = new RegExp(escapedKeyword, "i");
-
-  return {
-    $or: fields.map((field) => {
-      if (typeof field === "function") {
-        return field(regex);
-      }
-
-      return {
-        [field]: regex,
-      };
-    }),
-  };
+  const regex = new RegExp(escapeRegExp(keyword), "i");
+  return { ...conditions, $or: fields.map((field) => ({ [field]: regex })) };
 };
 
-export const applySearch = (baseQuery = {}, search, fields = []) => {
-  const searchQuery = buildSearchQuery(search, fields);
+export const buildPagination = (page, limit, total) => ({
+  page,
+  limit,
+  total,
+  total_pages: Math.ceil(total / limit),
+});
 
-  if (!searchQuery) return baseQuery;
+// For models whose status is either draft or published.
+export const countByStatus = async (Model, filter) => {
+  const [all, published] = await Promise.all([
+    Model.countDocuments(filter),
+    Model.countDocuments({ ...filter, status: "published" }),
+  ]);
 
-  return {
-    ...baseQuery,
-    ...searchQuery,
-  };
+  return { all, published, draft: all - published };
 };
-
-export const ARTICLE_SEARCH_FIELDS = [
-  // search title block
-  (regex) => ({
-    blocks: {
-      $elemMatch: {
-        type: "title",
-        text: regex,
-      },
-    },
-  }),
-];

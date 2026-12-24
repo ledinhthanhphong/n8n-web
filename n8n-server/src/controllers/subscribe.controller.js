@@ -1,38 +1,11 @@
 import { SUBSCRIBE_MESSAGES } from "../configs/messages.js";
-import { sendSubscribeMail } from "../middlewares/mailer.js";
+import { ApiResponse } from "../configs/response.js";
+import { mailService } from "../service/mail.service.js";
 
-export const subscribe = async (req, res) => {
-  try {
-    const { email } = req.body;
+export const subscribeController = {
+  async create(req, res) {
+    await mailService.sendSubscriber(req.validatedBody.email);
 
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: SUBSCRIBE_MESSAGES.EMAIL_REQUIRED,
-      });
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({
-        success: false,
-        message: SUBSCRIBE_MESSAGES.INVALID_EMAIL,
-      });
-    }
-
-    await sendSubscribeMail(email);
-
-    return res.status(200).json({
-      success: true,
-      message: SUBSCRIBE_MESSAGES.SUBSCRIBE_SUCCESS,
-    });
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      success: false,
-      message: SUBSCRIBE_MESSAGES.INTERNAL_SERVER_ERROR,
-    });
-  }
+    return ApiResponse.OK(res, { success: true, message: SUBSCRIBE_MESSAGES.SUBSCRIBE_SUCCESS });
+  },
 };

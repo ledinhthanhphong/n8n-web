@@ -1,66 +1,55 @@
 import { z } from "zod";
 
-// multipart/form-data sends booleans as strings, and Boolean("false") is true.
-const booleanField = z.preprocess(
-  (value) => (value === "false" ? false : value),
-  z.coerce.boolean(),
-);
+import { ARTICLE_BADGES, ARTICLE_STATUS } from "../configs/enum.js";
+import { messageInvalid, messageRequired } from "../configs/messages.js";
+import {
+  booleanField,
+  optionalUrl,
+  paginationFields,
+  requiredText,
+  searchField,
+} from "./base.request.js";
 
 // Descriptions are plain text; only real tags are removed, so "a < b" is kept.
-const descriptionField = z
-  .string()
+const description = requiredText("Description")
   .transform((value) =>
     value
       .replace(/<\/?[a-z][^>]*>/gi, "")
       .replace(/&nbsp;/g, " ")
       .trim(),
   )
-  .pipe(z.string().min(1, "Description is required"));
+  .pipe(z.string().min(1, messageRequired("Description")));
 
-export const createArticleSchema = z.object({
-  title: z.string().trim().min(1, "Title is required"),
-  slug: z.string().trim().min(1, "Slug is required"),
-  description: descriptionField,
+const status = z.enum(Object.values(ARTICLE_STATUS), messageInvalid("Status"));
 
-  price: z.coerce.number().min(0, "Price must be greater than or equal to 0"),
+const amount = (label) =>
+  z.coerce.number(messageInvalid(label)).min(0, `${label} must be greater than or equal to 0`);
 
-  discount: z.coerce
-    .number()
-    .min(0, "Discount must be greater than or equal to 0")
-    .max(100, "Discount must be less than or equal to 100")
-    .default(0),
-
-  status: z.enum(["draft", "published"]).default("draft"),
-  category: z.string().trim().default("marketing"),
-  badge: z.enum(["hot", "new", "sale", "featured", "best-seller", "none"]).default("none"),
-  featured: booleanField.default(false),
-  sales_count: z.coerce.number().min(0).default(0),
-  node_count: z.coerce.number().min(0).default(0),
-
-  image: z.string().url("Image must be a valid URL").optional(),
-  workflow: z.string().url("Workflow must be a valid URL").optional(),
-});
-
-export const updateArticleSchema = z.object({
-  title: z.string().trim().min(1).optional(),
-  slug: z.string().trim().optional(),
-  description: descriptionField.optional(),
-
-  price: z.coerce.number().min(0).optional(),
-
-  discount: z.coerce
-    .number()
-    .min(0)
-    .max(100)
-    .optional(),
-
-  status: z.enum(["draft", "published"]).optional(),
+// Defaults live in the model: a default here would overwrite saved values on update.
+export const createArticleRequest = z.object({
+  title: requiredText("Title"),
+  slug: requiredText("Slug"),
+  description,
+  price: amount("Price"),
+  discount: amount("Discount").max(100, "Discount must be less than or equal to 100").optional(),
+  status: status.optional(),
   category: z.string().trim().optional(),
-  badge: z.enum(["hot", "new", "sale", "featured", "best-seller", "none"]).optional(),
+  badge: z.enum(ARTICLE_BADGES, messageInvalid("Badge")).optional(),
   featured: booleanField.optional(),
-  sales_count: z.coerce.number().min(0).optional(),
-  node_count: z.coerce.number().min(0).optional(),
-
-  image: z.any().optional(),
-  workflow: z.any().optional(),
+  sales_count: amount("Sales count").optional(),
+  node_count: amount("Node count").optional(),
+  image: optionalUrl("Image"),
+  workflow: optionalUrl("Workflow"),
 });
+
+export const updateArticleRequest = createArticleRequest.partial();
+
+export const listArticleRequest = z.object({
+  ...paginationFields,
+  search: searchField,
+  status: status.optional(),
+});
+
+export const generateSlugRequest = z.object({ title: requiredText("Title") });
+
+export const createCategoryRequest = z.object({ name: requiredText("Category name") });

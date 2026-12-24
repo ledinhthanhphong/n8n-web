@@ -1,13 +1,8 @@
-const validate = (source, target) => (schema) => (req, res, next) => {
-  const result = schema.safeParse(req[source]);
+import { AppError } from "../utils/app-error.js";
 
-  if (!result.success) {
-    const firstError = result.error.issues?.[0]?.message || "Invalid request";
-    return res.status(400).json({
-      success: false,
-      message: firstError,
-    });
-  }
+const validate = (source, target) => (schema) => (req, _res, next) => {
+  const result = schema.safeParse(req[source] ?? {});
+  if (!result.success) throw AppError.badRequest(result.error.issues[0].message);
 
   req[target] = result.data;
   next();
