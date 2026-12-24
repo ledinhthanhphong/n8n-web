@@ -88,11 +88,6 @@ export const TIMELINE_OPTIONS = [
   { title: "Flexible", value: "flexible" },
 ];
 
-export const RESOURCE_STATUS_OPTIONS = [
-  { value: STATUS.PUBLISHED, label: "Published" },
-  { value: STATUS.DRAFT, label: "Draft" },
-];
-
 export const RESOURCE_TYPES = [
   { value: "documentation", label: "Documentation", icon: BookOpen, color: "#2dd4bf" },
   { value: "tool_script", label: "Tools & Scripts", icon: Wrench, color: "#38bdf8" },
@@ -467,29 +462,19 @@ export const BREADCRUMB_ICONS = {
 };
 
 /* Blog */
-export const BLOG_TRIM_FIELDS = [
-  "title",
-  "slug",
-  "excerpt",
-  "content",
-  "thumbnail",
-  "seo_title",
-  "seo_description",
-];
-
 export const BLOG_INITIAL_VALUES = {
   title: "",
   slug: "",
   excerpt: "",
   content: "",
   thumbnail: "",
+  thumbnail_file: null,
   type: "",
   tags: [],
   seo_title: "",
   seo_description: "",
-  status: "draft",
+  status: STATUS.DRAFT,
   is_featured: false,
-  published_at: "",
 };
 
 export const BLOG_TYPES = [
@@ -499,6 +484,8 @@ export const BLOG_TYPES = [
 ];
 
 export const BLOG_PAGE_SIZE = 9;
+export const BLOG_ADMIN_PAGE_SIZE = 10;
+export const BLOG_MAX_TAGS = 10;
 export const BLOG_RELATED_LIMIT = 3;
 export const BLOG_TOPIC_LIMIT = 12;
 

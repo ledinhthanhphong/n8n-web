@@ -2482,6 +2482,10 @@
   font-weight: 650;
 }
 
+.admin-section > .admin-btn {
+  justify-self: start;
+}
+
 .admin-form__row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2619,14 +2623,14 @@
   }
 }
 
-/* Admin resources */
-.resource-types {
+/* Type picker and tags, shared by resources and blogs. */
+.admin-types {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 10px;
 }
 
-.resource-types button {
+.admin-types button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2641,11 +2645,11 @@
   transition: border-color 0.2s, background-color 0.2s, color 0.2s;
 }
 
-.resource-types button:hover {
+.admin-types button:hover {
   border-color: var(--home-accent);
 }
 
-.resource-types button[aria-pressed="true"] {
+.admin-types button[aria-pressed="true"] {
   border-color: var(--home-accent);
   background: var(--home-accent-soft);
   color: var(--home-accent);

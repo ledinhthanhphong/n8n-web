@@ -1,11 +1,14 @@
 import { FileText } from "lucide-react";
 
-import { BLOG_TYPES } from "../configs/constants";
+import { BLOG_INITIAL_VALUES, BLOG_TYPES } from "../configs/constants";
 
 const FALLBACK_TYPE = { label: "Article", icon: FileText, color: "#8b98ab" };
 const WORDS_PER_MINUTE = 200;
 
 export const getBlogType = (value) => BLOG_TYPES.find((type) => type.value === value) ?? FALLBACK_TYPE;
+
+export const toBlogFormValues = (blog) =>
+  Object.fromEntries(Object.entries(BLOG_INITIAL_VALUES).map(([key, fallback]) => [key, blog[key] ?? fallback]));
 
 export const getBlogDate = (blog) => blog.published_at || blog.createdAt;
 

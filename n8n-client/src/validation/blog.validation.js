@@ -1,7 +1,7 @@
 import * as Yup from "yup";
 
 import LANGUAGE from "../utils/language.util";
-import { BLOG_TYPES } from "../configs/constants";
+import { BLOG_MAX_TAGS, BLOG_TYPES, STATUS } from "../configs/constants";
 
 export const blogValidationSchema = Yup.object({
   title: Yup.string()
@@ -56,19 +56,17 @@ export const blogValidationSchema = Yup.object({
     )
     .required(LANGUAGE.FIELD_REQUIRED("Blog type")),
 
-  tags: Yup.array().of(Yup.string().trim()).max(10, "Maximum 10 tags allowed"),
+  tags: Yup.array().of(Yup.string().trim()).max(BLOG_MAX_TAGS, `Maximum ${BLOG_MAX_TAGS} tags allowed`),
 
   seo_title: Yup.string().trim(),
 
   seo_description: Yup.string().trim(),
 
   status: Yup.string()
-    .oneOf(["draft", "published"], "Invalid status")
+    .oneOf(Object.values(STATUS), "Invalid status")
     .required(LANGUAGE.FIELD_REQUIRED("Status")),
 
   is_featured: Yup.boolean(),
-
-  published_at: Yup.date().nullable(),
 });
 
 export default blogValidationSchema;

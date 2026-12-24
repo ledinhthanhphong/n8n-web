@@ -1,5 +1,9 @@
+export const isDataUrl = (url) => url.startsWith("data:");
+
 /** The last path segment of a URL, readable when possible. */
 export const getFileName = (url) => {
+  if (isDataUrl(url)) return "Current image";
+
   const name = url.split("/").pop();
 
   try {

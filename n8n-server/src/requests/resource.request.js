@@ -1,33 +1,11 @@
 import { z } from "zod";
 
 import { RESOURCE_SORTS, RESOURCE_STATUS, RESOURCE_TYPES } from "../configs/enum.js";
-import { messageInvalid, messageRequired } from "../configs/messages.js";
+import { messageInvalid } from "../configs/messages.js";
+import { optionalUrl, parseJson, requiredText, SLUG_PATTERN } from "./base.request.js";
 
 const MAX_TAGS = 10;
 const MAX_PAGE_SIZE = 100;
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-const isHttpUrl = (value) => /^https?:\/\//i.test(value) && URL.canParse(value);
-
-const requiredText = (label) =>
-  z.string({ error: messageRequired(label) }).trim().min(1, messageRequired(label));
-
-const optionalUrl = (label) =>
-  z
-    .string()
-    .trim()
-    .refine((value) => !value || isHttpUrl(value), messageInvalid(label))
-    .optional();
-
-// multipart/form-data sends every field as a string.
-const parseJson = (value) => {
-  if (typeof value !== "string") return value;
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value;
-  }
-};
 
 const type = z.enum(Object.values(RESOURCE_TYPES), messageInvalid("Resource type"));
 const status = z.enum(Object.values(RESOURCE_STATUS), messageInvalid("Status"));

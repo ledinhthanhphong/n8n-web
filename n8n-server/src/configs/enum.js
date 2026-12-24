@@ -42,6 +42,9 @@ export const BLOG_STATUS = {
   PUBLISHED: "published",
 };
 
+// _id breaks ties so that pagination stays stable.
+export const BLOG_SORT = { createdAt: -1, _id: -1 };
+
 export const BLOG_SEARCH_FIELDS = ["title", "excerpt", "tags"];
 
 // Keys must match BUDGET_OPTIONS and TIMELINE_OPTIONS in n8n-client.

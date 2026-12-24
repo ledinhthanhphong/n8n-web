@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, FileJson, ImagePlus, Undo2 } from "lucide-react";
 
-import { getFileName, isAcceptedFile } from "../../utils/file.util";
+import { getFileName, isAcceptedFile, isDataUrl } from "../../utils/file.util";
 import { showError } from "../../utils/toast";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -77,7 +77,7 @@ const AdminFileField = ({ name, title, accept, hint, form }) => {
             <Undo2 size={17} />
           </button>
         )}
-        {!file && savedUrl && (
+        {!file && savedUrl && !isDataUrl(savedUrl) && (
           <a
             href={savedUrl}
             target="_blank"

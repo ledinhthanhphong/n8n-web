@@ -1,14 +1,14 @@
 import { Switch } from "@mui/material";
 
 import { STATUS } from "../../configs/constants";
-import AdminFormSection from "../admin/AdminFormSection";
+import AdminFormSection from "./AdminFormSection";
 
-const ResourcePublishFields = ({ form }) => (
+const AdminPublishFields = ({ form, text }) => (
   <AdminFormSection title="Publishing">
     <label className="admin-switch">
       <span>
         <strong>Published</strong>
-        Visible on the resources page.
+        {text}
       </span>
       <Switch
         color="secondary"
@@ -28,4 +28,4 @@ const ResourcePublishFields = ({ form }) => (
   </AdminFormSection>
 );
 
-export default ResourcePublishFields;
+export default AdminPublishFields;
