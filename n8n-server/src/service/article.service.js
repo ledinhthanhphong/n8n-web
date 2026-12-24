@@ -1,5 +1,6 @@
 import Article from "../models/article.model.js";
 import Category from "../models/category.model.js";
+import { applySearch } from "../utils/query.util.js";
 
 export const isSlugTaken = async (slug) => {
   return Boolean(await Article.exists({ slug }));
@@ -36,27 +37,23 @@ export const getArticleBySlug = async (slug) => {
 export const getArticles = async (query) => {
   const { page = 1, limit = 10, search = "", status } = query;
 
-  const filter = {};
-
-  if (search) {
-    filter.title = { $regex: search, $options: "i" };
-  }
-
-  if (status) {
-    filter.status = status;
-  }
+  const searchFilter = applySearch({}, String(search), ["title"]);
+  const filter = status ? { ...searchFilter, status: String(status) } : searchFilter;
 
   const pageNum = parseInt(page, 10);
   const limitNum = parseInt(limit, 10);
 
-  const posts = await Article.find(filter)
-    .skip((pageNum - 1) * limitNum)
-    .limit(limitNum)
-    .sort({ createdAt: -1 });
+  const [posts, total, all, published] = await Promise.all([
+    Article.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum),
+    Article.countDocuments(filter),
+    Article.countDocuments(searchFilter),
+    Article.countDocuments({ ...searchFilter, status: "published" }),
+  ]);
 
-  const total = await Article.countDocuments(filter);
-
-  return { posts, total };
+  return { posts, total, counts: { all, published, draft: all - published } };
 };
 
 export const getCategories = async () => {

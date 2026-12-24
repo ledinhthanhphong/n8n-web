@@ -37,7 +37,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { COLORS } from "../components/common/Colors";
 import { ROUTES } from "./routes";
 
 export const API_URL =
@@ -60,8 +59,6 @@ export const ROLES = {
   ADMIN: "admin",
   USER: "user",
 };
-
-export const FONT_SIZES = ["12px", "14px", "16px", "18px", "20px"];
 
 export const BUDGET_OPTIONS = [
   { title: "Under $2,000", value: "under_2k" },
@@ -399,27 +396,6 @@ export const PURCHASEITEMS = [
   },
 ];
 
-export const N8N_COMMON_NODES = [
-  "Facebook Lead Ads",
-  "Google Forms",
-  "HubSpot CRM",
-  "Gmail",
-  "Google Sheets",
-  "HTTP Request",
-  "If / Switch",
-  "Set",
-];
-
-export const labelStyle = {
-  fontSize: 16,
-  fontWeight: 600,
-  color: COLORS.BLACK,
-  mb: 1.5,
-  textAlign: "left",
-  display: "block",
-  whiteSpace: "nowrap",
-};
-
 /* Home */
 export const WORKFLOW_PAGE_SIZE = 9;
 export const WORKFLOW_FETCH_LIMIT = 100;
@@ -570,3 +546,37 @@ export const USER_STATUS_TABS = [
 ];
 
 export const USER_PAGE_SIZE = 10;
+
+/* Articles */
+export const ARTICLE_STATUS_LABELS = {
+  [STATUS.PUBLISHED]: "Published",
+  [STATUS.DRAFT]: "Draft",
+};
+
+export const ARTICLE_STATUS_TABS = [
+  { value: "", label: "All" },
+  { value: STATUS.PUBLISHED, label: "Published" },
+  { value: STATUS.DRAFT, label: "Draft" },
+];
+
+export const ARTICLE_PAGE_SIZE = 10;
+
+/* image and workflow are the saved URLs; the _file fields hold newly picked files. */
+export const ARTICLE_INITIAL_VALUES = {
+  title: "",
+  slug: "",
+  description: "",
+  category: "",
+  badge: "none",
+  price: "",
+  discount: "",
+  node_count: "",
+  status: STATUS.DRAFT,
+  featured: false,
+  image: "",
+  workflow: "",
+  image_file: null,
+  workflow_file: null,
+};
+
+export const ARTICLE_COVER_TYPE = { icon: Workflow, color: "#2dd4bf" };

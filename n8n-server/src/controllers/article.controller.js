@@ -15,14 +15,6 @@ export const create = async (req, res) => {
   try {
     const data = req.validatedBody;
 
-    // ================= CLEAN DESCRIPTION =================
-    if (data.description) {
-      data.description = data.description
-        .replace(/<[^>]*>?/gm, "")
-        .replace(/&nbsp;/g, " ")
-        .trim();
-    }
-
     // ================= FILE / URL =================
 
     // image

@@ -1,7 +1,10 @@
-const AdminHeader = ({ title, text }) => (
+const AdminHeader = ({ title, text, children }) => (
   <header className="admin-header">
-    <h1>{title}</h1>
-    {text && <p>{text}</p>}
+    <div>
+      <h1>{title}</h1>
+      {text && <p>{text}</p>}
+    </div>
+    {children}
   </header>
 );
 

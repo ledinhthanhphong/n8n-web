@@ -37,7 +37,7 @@ const UserForm = ({ user, cancelTo, onSubmit }) => {
         <FormQuoteField id="email" type="email" title="Email" form={form} />
         <FormQuoteField id="phone" type="tel" title="Phone" form={form} />
 
-        <label className="user-form__switch user-form__wide">
+        <label className="admin-switch user-form__wide">
           <span>
             <strong>Active account</strong>
             Inactive users are signed out and cannot log in.

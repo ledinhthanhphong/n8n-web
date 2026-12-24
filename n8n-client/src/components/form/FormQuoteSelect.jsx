@@ -1,7 +1,7 @@
 import { InputBase, MenuItem, Select } from "@mui/material";
 import { ChevronDown } from "lucide-react";
 
-const FormQuoteSelect = ({ id, title, placeholder, data, form }) => {
+const FormQuoteSelect = ({ id, title, placeholder, data, form, menuClassName = "" }) => {
   const error = form.touched[id] && form.errors[id];
 
   return (
@@ -20,11 +20,13 @@ const FormQuoteSelect = ({ id, title, placeholder, data, form }) => {
         error={Boolean(error)}
         input={<InputBase className="quote-field__control" />}
         IconComponent={ChevronDown}
-        MenuProps={{ slotProps: { paper: { className: "quote-menu" } } }}
+        MenuProps={{ slotProps: { paper: { className: `quote-menu ${menuClassName}` } } }}
       >
-        <MenuItem value="" disabled>
-          <span className="quote-field__placeholder">{placeholder}</span>
-        </MenuItem>
+        {placeholder && (
+          <MenuItem value="" disabled>
+            <span className="quote-field__placeholder">{placeholder}</span>
+          </MenuItem>
+        )}
         {data.map((option) => (
           <MenuItem key={option.value} value={option.value}>
             {option.title}
