@@ -1,30 +1,35 @@
-import { Quote } from "../models/quote.model.js";
+import _ from "lodash";
+
+import { QUOTE_BUDGETS, QUOTE_TIMELINES } from "../configs/enum.js";
+import { logError } from "../configs/logger.js";
 import { mailTransporter } from "../configs/mail.config.js";
+import { Quote } from "../models/quote.model.js";
 
-export const createQuote = async (data) => {
-  const newQuote = await Quote.create(data);
+const buildQuoteHtml = (quote) => `
+  <h2>New Automation Quote Request</h2>
+  <p><b>Company:</b> ${_.escape(quote.companyName)}</p>
+  <p><b>Contact:</b> ${_.escape(quote.contactPerson)}</p>
+  <p><b>Email:</b> ${_.escape(quote.email)}</p>
+  <p><b>Budget:</b> ${QUOTE_BUDGETS[quote.budget]}</p>
+  <p><b>Timeline:</b> ${QUOTE_TIMELINES[quote.timeline]}</p>
+  <p><b>Description:</b></p>
+  <p style="white-space:pre-line">${_.escape(quote.description)}</p>
+`;
 
-  await sendQuoteEmail(data);
-
-  return newQuote;
-};
-
-export const sendQuoteEmail = async (data) => {
-  const html = `
-    <h2>🚀 New Automation Quote Request</h2>
-    <p><b>Company:</b> ${data.companyName}</p>
-    <p><b>Contact:</b> ${data.contactPerson}</p>
-    <p><b>Email:</b> ${data.email}</p>
-    <p><b>Budget:</b> ${data.budget}</p>
-    <p><b>Timeline:</b> ${data.timeline}</p>
-    <p><b>Description:</b></p>
-    <p>${data.description}</p>
-  `;
-
-  return mailTransporter.sendMail({
+const sendQuoteEmail = (quote) =>
+  mailTransporter.sendMail({
     from: `"N8N System" <${process.env.EMAIL_USER}>`,
     to: process.env.EMAIL_RECEIVER,
-    subject: "🔥 New Custom Workflow Request",
-    html,
+    replyTo: quote.email,
+    subject: "New Custom Workflow Request",
+    html: buildQuoteHtml(quote),
   });
+
+export const createQuote = async (data) => {
+  const quote = await Quote.create(data);
+
+  // The quote is already saved, so a mail failure must not fail the request.
+  sendQuoteEmail(data).catch(logError);
+
+  return quote;
 };

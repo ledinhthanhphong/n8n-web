@@ -1,12 +1,10 @@
-// controllers/quote.controller.js
+import { logError } from "../configs/logger.js";
 import { QUOTE_MESSAGES } from "../configs/messages.js";
 import { createQuote as createQuoteService } from "../service/quote.service.js";
 
 export const createQuote = async (req, res) => {
   try {
-    const data = req.validatedBody;
-
-    const newQuote = await createQuoteService(data);
+    const newQuote = await createQuoteService(req.validatedBody);
 
     return res.json({
       success: true,
@@ -14,7 +12,7 @@ export const createQuote = async (req, res) => {
       data: newQuote,
     });
   } catch (error) {
-    console.error(error);
+    logError(error);
     return res.status(500).json({
       success: false,
       message: QUOTE_MESSAGES.PROCESS_FAILED,

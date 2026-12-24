@@ -1,179 +1,55 @@
-import { Box, Container, Stack, Typography } from "@mui/material";
-import { BADGES } from "../../configs/constants";
+import { ArrowRight, Check, Wrench } from "lucide-react";
 
-const CustomBuiltHero = () => {
-  return (
-    <Box
-      sx={{
-        position: "relative",
-        overflow: "hidden",
-        minHeight: { xs: 560, md: 430 },
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        py: { xs: 8, md: 7 },
-        bgcolor: "#020617",
-        borderBottom: "1px solid rgba(34,197,94,0.18)",
-      }}
-    >
-      <Box
-        sx={{
-          position: "absolute",
-          top: -150,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: { xs: 720, md: 980 },
-          height: 560,
-          background:
-            "radial-gradient(ellipse, rgba(34,197,94,.16) 0%, rgba(6,182,212,.10) 42%, transparent 74%)",
-          pointerEvents: "none",
-          filter: "blur(10px)",
-        }}
-      />
+import { BADGES, CUSTOM_WORKFLOW_GRAPH } from "../../configs/constants";
+import { scrollToSection } from "../../utils/scroll.util";
+import WorkflowGraph from "../home/WorkflowGraph";
 
-      <Box
-        sx={{
-          position: "absolute",
-          inset: 0,
-          opacity: 0.04,
-          backgroundImage:
-            "radial-gradient(rgba(255,255,255,.7) 0.5px, transparent 0.5px)",
-          backgroundSize: "6px 6px",
-          pointerEvents: "none",
-        }}
-      />
+const CustomBuiltHero = () => (
+  <section className="custom-hero" aria-labelledby="custom-hero-title">
+    <div className="home-container custom-hero__inner">
+      <div className="custom-hero__copy">
+        <p className="custom-hero__pill home-reveal">
+          <span className="custom-hero__pill-tag">
+            <Wrench size={12} />
+            CUSTOM
+          </span>
+          Tailored automation systems
+        </p>
 
-      <Container
-        maxWidth={false}
-        disableGutters
-        sx={{
-          position: "relative",
-          zIndex: 2,
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          px: 2,
-        }}
-      >
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: "1200px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-            mx: "auto",
-          }}
-        >
-          <Typography
-            sx={{
-              color: "#22c55e",
-              fontSize: 11,
-              fontWeight: 900,
-              letterSpacing: ".22em",
-              textTransform: "uppercase",
-              mb: 2,
-            }}
-          >
-            Build Custom Automation
-          </Typography>
+        <h1 id="custom-hero-title" className="custom-hero__title home-reveal">
+          Custom solutions <span className="custom-hero__highlight">built around your business</span>
+        </h1>
 
-          <Typography
-            component="h1"
-            sx={{
-              width: "100%",
-              textAlign: "center",
-              color: "#fff",
-              fontSize: { xs: 46, sm: 72, md: 96 },
-              fontWeight: 950,
-              lineHeight: 0.95,
-              letterSpacing: "-0.06em",
-              whiteSpace: { xs: "normal", md: "nowrap" },
-              mb: 3,
-            }}
-          >
-            <Box
-              component="span"
-              sx={{
-                background:
-                  "linear-gradient(135deg,#22c55e 0%, #4ade80 40%, #06b6d4 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              CUSTOM
-            </Box>{" "}
-            SOLUTIONS
-          </Typography>
+        <p className="custom-hero__text home-reveal">
+          Tailored AI automation systems built specifically for your workflows, business operations, internal
+          processes and scaling goals.
+        </p>
 
-          <Typography
-            sx={{
-              width: "100%",
-              maxWidth: 760,
-              mx: "auto",
-              color: "rgba(226,232,240,0.72)",
-              fontSize: { xs: 16, md: 19 },
-              lineHeight: 1.8,
-              textAlign: "center",
-            }}
-          >
-            Tailored AI automation systems built specifically for your
-            workflows, business operations, internal processes, and scaling
-            goals.
-          </Typography>
+        <div className="custom-hero__actions home-reveal">
+          <button type="button" className="home-btn home-btn--primary" onClick={() => scrollToSection("quote")}>
+            Get a custom quote
+            <ArrowRight size={16} />
+          </button>
+          <button type="button" className="home-btn home-btn--ghost" onClick={() => scrollToSection("process")}>
+            See how it works
+          </button>
+        </div>
 
-          <Box
-            sx={{
-              mt: 4,
-              width: "100%",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 1.4,
-            }}
-          >
-            {BADGES.map((badge) => (
-              <Box
-                key={badge.label}
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 1,
-                  px: 2.4,
-                  py: 1,
-                  borderRadius: "999px",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  bgcolor: "rgba(255,255,255,0.04)",
-                  backdropFilter: "blur(14px)",
-                  color: "rgba(240,240,245,0.68)",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
-                    bgcolor: badge.dot,
-                    boxShadow: `0 0 10px ${badge.dot}`,
-                  }}
-                />
+        <ul className="custom-hero__badges home-reveal">
+          {BADGES.map((badge) => (
+            <li key={badge}>
+              <Check size={16} />
+              {badge}
+            </li>
+          ))}
+        </ul>
+      </div>
 
-                {badge.label}
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      </Container>
-    </Box>
-  );
-};
+      <div className="custom-hero__visual home-reveal">
+        <WorkflowGraph graph={CUSTOM_WORKFLOW_GRAPH} />
+      </div>
+    </div>
+  </section>
+);
 
 export default CustomBuiltHero;

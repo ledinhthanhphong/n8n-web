@@ -36,3 +36,21 @@ export const BLOG_STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
 };
+
+// Keys must match BUDGET_OPTIONS and TIMELINE_OPTIONS in n8n-client.
+export const QUOTE_BUDGETS = {
+  under_2k: "Under $2,000",
+  "2k_5k": "$2,000 - $5,000",
+  "5k_10k": "$5,000 - $10,000",
+  "10k_25k": "$10,000 - $25,000",
+  over_25k: "Over $25,000",
+  not_sure: "Not Sure Yet",
+};
+
+export const QUOTE_TIMELINES = {
+  asap: "ASAP",
+  "2_weeks": "Within 2 Weeks",
+  "1_month": "Within 1 Month",
+  "1_3_months": "1 - 3 Months",
+  flexible: "Flexible",
+};

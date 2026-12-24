@@ -344,40 +344,58 @@ export const STEPS = [
 
 export const USE_CASES = [
   {
-    icon: "🤖",
+    icon: Bot,
+    color: "#a78bfa",
     label: "Internal AI Chatbot",
-    desc: "Document Q&A, SOP, company policies — employees no longer need to search manually.",
-    tag: "Most Popular",
+    desc: "Answers questions from your documents, SOPs and company policies, so employees no longer need to search manually.",
+    tag: "Most popular",
   },
-
   {
-    icon: "✉️",
+    icon: Mail,
+    color: "#38bdf8",
     label: "Email Automation",
-    desc: "Automatically categorize, reply to, and route emails based on context. Saves hours every day.",
+    desc: "Automatically categorize, reply to and route emails based on context. Saves hours every day.",
     tag: "Quick win",
   },
-
   {
-    icon: "📊",
+    icon: FileText,
+    color: "#fbbf24",
     label: "Data Extraction",
-    desc: "Automatically read PDFs, invoices, forms, and import data into the system — no need for manual copy-paste.",
+    desc: "Read PDFs, invoices and forms, then import the data into your system with no manual copy-paste.",
     tag: "High ROI",
   },
-
   {
-    icon: "🔗",
+    icon: Workflow,
+    color: "#2dd4bf",
     label: "CRM & API Integration",
-    desc: "Connect n8n with HubSpot, Notion, Slack, Google Sheets, and more 400 other applications.",
+    desc: "Connect n8n with HubSpot, Notion, Slack, Google Sheets and more than 400 other applications.",
     tag: "Highly customizable",
   },
 ];
 
 export const BADGES = [
-  { dot: "#22c55e", label: "No-code setup" },
-  { dot: "#06b6d4", label: "Full integration support" },
-  { dot: "#a78bfa", label: "Dedicated team" },
-  { dot: "#fbbf24", label: "30-day free support" },
-  { dot: "#f472b6", label: "Custom workflow" },
+  "No-code setup",
+  "Full integration support",
+  "Dedicated team",
+  "30-day free support",
+];
+
+export const QUOTE_PROMISES = [
+  {
+    icon: MessageCircle,
+    title: "Reply within 24 hours",
+    text: "Our team reviews your request and contacts you by email.",
+  },
+  {
+    icon: FileText,
+    title: "Clear quote within 48 hours",
+    text: "A workflow outline, timeline and transparent costs.",
+  },
+  {
+    icon: Headphones,
+    title: "30-day support after handover",
+    text: "Tested, documented and ready for your team to use.",
+  },
 ];
 
 export const STATSHOME = [
@@ -400,6 +418,24 @@ export const WORKFLOW_GRAPH = {
     { id: "webhook-agent", path: "M162 200 H214", delay: "0s" },
     { id: "agent-slack", path: "M362 200 C388 200 386 104 412 104", delay: "0.35s" },
     { id: "agent-sheets", path: "M362 200 C388 200 386 296 412 296", delay: "0.7s" },
+  ],
+};
+
+export const CUSTOM_WORKFLOW_GRAPH = {
+  fileName: "your-process.json",
+  message: "Built, tested and handed over",
+  nodes: [
+    { id: "email", title: "Email", subtitle: "New invoice", icon: Mail, color: "#38bdf8", x: 24, y: 72, width: 138 },
+    { id: "form", title: "Form", subtitle: "New request", icon: FileText, color: "#fbbf24", x: 24, y: 264, width: 138 },
+    { id: "agent", title: "AI Agent", subtitle: "Your rules", icon: Bot, color: "#a78bfa", x: 214, y: 168, width: 148 },
+    { id: "crm", title: "CRM", subtitle: "Sync record", icon: Database, color: "#f97316", x: 412, y: 72, width: 130 },
+    { id: "chat", title: "Slack", subtitle: "Approval", icon: MessageSquare, color: "#22c55e", x: 412, y: 264, width: 130 },
+  ],
+  edges: [
+    { id: "email-agent", path: "M162 104 C190 104 186 200 214 200", delay: "0s" },
+    { id: "form-agent", path: "M162 296 C190 296 186 200 214 200", delay: "0.2s" },
+    { id: "agent-crm", path: "M362 200 C388 200 386 104 412 104", delay: "0.5s" },
+    { id: "agent-chat", path: "M362 200 C388 200 386 296 412 296", delay: "0.8s" },
   ],
 };
 

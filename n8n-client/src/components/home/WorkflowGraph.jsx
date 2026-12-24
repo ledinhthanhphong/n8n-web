@@ -33,29 +33,29 @@ const GraphEdge = ({ edge }) => (
   </g>
 );
 
-const WorkflowGraph = () => (
+const WorkflowGraph = ({ graph = WORKFLOW_GRAPH }) => (
   <div className="workflow-graph" aria-hidden="true">
     <div className="workflow-graph__header">
       <span className="workflow-graph__dot workflow-graph__dot--red" />
       <span className="workflow-graph__dot workflow-graph__dot--yellow" />
       <span className="workflow-graph__dot workflow-graph__dot--green" />
-      <span className="workflow-graph__filename">{WORKFLOW_GRAPH.fileName}</span>
+      <span className="workflow-graph__filename">{graph.fileName}</span>
       <span className="workflow-graph__status">Active</span>
     </div>
 
     <div className="workflow-graph__canvas">
       <svg className="workflow-graph__svg" viewBox="0 0 566 400">
-        {WORKFLOW_GRAPH.edges.map((edge) => (
+        {graph.edges.map((edge) => (
           <GraphEdge key={edge.id} edge={edge} />
         ))}
-        {WORKFLOW_GRAPH.nodes.map((node) => (
+        {graph.nodes.map((node) => (
           <GraphNode key={node.id} node={node} />
         ))}
       </svg>
 
       <div className="workflow-graph__toast">
         <CheckCircle2 size={14} />
-        {WORKFLOW_GRAPH.message}
+        {graph.message}
       </div>
     </div>
   </div>

@@ -4,11 +4,9 @@ import { Box } from "@mui/material";
 import HomeHero from "./HomeHero";
 import ArticleHomePage from "./ArticleHomePage";
 import { HomeCta, HomeHowItWorks } from "./HomeSections";
+import { scrollToSection } from "../../utils/scroll.util";
 
-const scrollToWorkflows = () => {
-  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById("workflows")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-};
+const scrollToWorkflows = () => scrollToSection("workflows");
 
 const HomeMainContent = () => {
   const [search, setSearch] = useState("");

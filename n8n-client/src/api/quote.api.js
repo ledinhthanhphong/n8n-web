@@ -2,15 +2,15 @@ import { callApi } from "./axios.client";
 import { generateQueryString } from "./user.api";
 
 const quoteEndpoints = {
-  base: "quote/",
-  byId: (id) => `quote/${id}`,
+  base: "quotes/",
+  byId: (id) => `quotes/${id}`,
 };
 
 const quoteApi = {
   requestQuote: (data) => {
     return callApi("post", quoteEndpoints.base, data);
   },
-  
+
   list: (query = {}) => {
     const queryString = generateQueryString(query);
     return callApi("get", `${quoteEndpoints.base}?${queryString}`);

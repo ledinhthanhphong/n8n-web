@@ -1,10 +1,6 @@
-import { Box } from "@mui/material";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
-import { useState } from "react";
 
-import { LoadingPage } from "../bases/LoadingPage";
-import { UI } from "../../configs/constants";
 import CustomBuiltHero from "../../components/custom-built/CustomBuiltHero";
 import CustomBuiltProcess from "../../components/custom-built/CustomBuiltProcess";
 import CustomBuiltQuoteForm from "../../components/custom-built/CustomBuiltQuoteForm";
@@ -14,8 +10,6 @@ import quoteApi from "../../api/quote.api";
 import quoteValidation from "../../validation/quote.validation";
 
 const CustomBuiltPage = () => {
-  const [isLoading, setIsLoading] = useState(false);
-
   const form = useFormik({
     initialValues: {
       companyName: "",
@@ -28,8 +22,6 @@ const CustomBuiltPage = () => {
     validationSchema: quoteValidation,
     onSubmit: async (values, { resetForm, setSubmitting }) => {
       try {
-        setIsLoading(true);
-
         const payload = {
           companyName: values.companyName.trim(),
           contactPerson: values.contactPerson.trim(),
@@ -55,27 +47,18 @@ const CustomBuiltPage = () => {
 
         toast.error(message);
       } finally {
-        setIsLoading(false);
         setSubmitting(false);
       }
     },
   });
 
-  if (isLoading) return <LoadingPage />;
-
   return (
-    <Box
-      sx={{
-        bgcolor: UI.bg,
-        minHeight: "100vh",
-        overflow: "hidden",
-      }}
-    >
+    <div className="home-page custom-built">
       <CustomBuiltHero />
       <CustomBuiltProcess />
       <CustomBuiltUseCases />
       <CustomBuiltQuoteForm form={form} />
-    </Box>
+    </div>
   );
 };
 

@@ -5,6 +5,6 @@ import { quoteRequest } from "../requests/quote.request.js";
 
 const router = express.Router();
 
-router.post("/quote", validateRequest(quoteRequest), createQuote);
+router.post("/", validateRequest(quoteRequest), createQuote);
 
 export default router;
