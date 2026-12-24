@@ -23,6 +23,7 @@ export const authUtils = {
       if (dispatch) dispatch(setUser());
       return false;
     } catch {
+      if (dispatch) dispatch(setUser());
       return false;
     }
   },

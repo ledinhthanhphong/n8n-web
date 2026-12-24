@@ -3,7 +3,8 @@ name: ✅ CI
 on:
   pull_request:
     branches: ["main"]
-  # Cho phép CD gọi lại CI trước khi build & deploy (chặn trường hợp push thẳng lên main)
+  push:
+    branches: ["main"]
   workflow_call:
 
 permissions:
@@ -11,11 +12,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref }}
-  # Chỉ huỷ run cũ với PR; khi được CD gọi thì không huỷ để tránh làm fail deploy
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   TRIVY_VERSION: 0.75.0
 
 jobs:
@@ -30,14 +29,15 @@ jobs:
       run:
         working-directory: n8n-server
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # Phải bật corepack TRƯỚC setup-node để cache dùng đúng Yarn 4 theo packageManager
       - name: Enable corepack
         run: corepack enable
         working-directory: .
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: yarn
@@ -46,9 +46,16 @@ jobs:
       - name: Install deps
         run: yarn install --immutable
 
-      # Kiểm tra cú pháp TẤT CẢ file JS (không chỉ index.js)
       - name: Syntax check all source files
         run: git ls-files '*.js' '*.cjs' '*.mjs' | xargs -n1 node --check
+      - name: Load app (verify imports)
+        env:
+          NODE_ENV: test
+          OPENAI_API_KEY: ci-dummy
+          JWT_SECRET_KEY: ci-dummy
+          SESSION_SECRET: ci-dummy
+          COOKIE_SECRET: ci-dummy
+        run: node -e 'import("./app.js").then(() => process.exit(0), (e) => { console.error(e); process.exit(1); })'
 
   # =========================
   # 2️⃣ FRONTEND CI
@@ -61,13 +68,15 @@ jobs:
       run:
         working-directory: n8n-client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Enable corepack
         run: corepack enable
         working-directory: .
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: yarn
@@ -79,10 +88,12 @@ jobs:
       - name: Lint
         run: yarn lint
 
+      - name: Build
+        run: yarn build
+
   # =========================
   # 3️⃣ DOCKER BUILD + SECURITY SCAN (no push)
   # =========================
-  # Chỉ chạy cho PR. Khi CD gọi CI thì CD đã tự build & scan, không cần build 2 lần.
   docker-build-check:
     name: Docker Build & Scan (${{ matrix.name }})
     if: github.event_name == 'pull_request'
@@ -99,18 +110,25 @@ jobs:
             context: ./n8n-client
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Create Production Env for Frontend
         if: matrix.name == 'frontend'
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
-        run: echo "VITE_API_URL=${VITE_API_URL}" > ./n8n-client/.env.production
+        run: |
+          # PR từ fork / Dependabot không đọc được secrets nên chỉ cảnh báo, không fail
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::warning::VITE_API_URL is empty - the frontend would fall back to http://127.0.0.1:5000"
+          fi
+          echo "VITE_API_URL=${VITE_API_URL}" > ./n8n-client/.env.production
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build image (validate only, no push)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           push: false
@@ -119,17 +137,46 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
+      - name: Smoke test backend image
+        if: matrix.name == 'backend'
+        run: |
+          docker run --rm \
+            -e OPENAI_API_KEY=ci-dummy -e JWT_SECRET_KEY=ci-dummy \
+            -e SESSION_SECRET=ci-dummy -e COOKIE_SECRET=ci-dummy \
+            "ci-backend:${{ github.sha }}" \
+            node -e 'import("./app.js").then(() => process.exit(0), (e) => { console.error(e); process.exit(1); })'
+
+      - name: Smoke test frontend image
+        if: matrix.name == 'frontend'
+        run: |
+          IMAGE="ci-frontend:${{ github.sha }}"
+          docker run --rm --add-host backend:127.0.0.1 "$IMAGE" nginx -t
+          docker run -d --name web --add-host backend:127.0.0.1 -p 8080:80 "$IMAGE"
+          trap 'docker logs web; docker rm -f web' EXIT
+
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o index.html http://localhost:8080/
+          grep -q '<div id="root">' index.html
+
+          # Route của SPA phải trả index.html, còn file JS không tồn tại phải là 404
+          curl -fsS -o /dev/null http://localhost:8080/blog
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/missing.js)
+          [ "$code" = 404 ] || { echo "::error::Missing asset returned $code, expected 404"; exit 1; }
+
+          # File JS chính phải được nén gzip
+          js=$(grep -oE '/assets/[^"]+\.js' index.html | head -n1)
+          curl -fsS -H 'Accept-Encoding: gzip' -D headers.txt -o /dev/null "http://localhost:8080$js"
+          grep -qi '^content-encoding: gzip' headers.txt || { echo "::error::$js is not gzipped"; exit 1; }
+
       - id: date
         run: echo "today=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
 
       - name: Cache Trivy DB
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/trivy
           key: trivy-db-${{ steps.date.outputs.today }}
           restore-keys: trivy-db-
 
-      # Shift-left: phát hiện lỗ hổng ngay ở PR thay vì đợi merge vào main
       - name: Trivy scan
         run: |
           mkdir -p ~/.cache/trivy
@@ -141,3 +188,28 @@ jobs:
             --ignore-unfixed \
             --exit-code 1 \
             "ci-${{ matrix.name }}:${{ github.sha }}"
+
+      - name: Fix Trivy cache permissions
+        if: always()
+        run: |
+          if [ -d "$HOME/.cache/trivy" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/trivy"
+          fi
+
+  # =========================
+  # 4️⃣ KẾT QUẢ CHUNG
+  # =========================
+  # Chỉ cần đặt job này làm required status check cho nhánh main
+  ci-success:
+    name: CI Success
+    if: always()
+    needs: [backend-ci, frontend-ci, docker-build-check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Check results
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::One or more CI jobs failed or were cancelled"
+          exit 1

@@ -5,6 +5,7 @@ import { useFormik } from "formik";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { LoadingPage } from "../bases/LoadingPage";
+import { BLOG_INITIAL_VALUES, BLOG_TRIM_FIELDS } from "../../configs/constants";
 import { ROUTES } from "../../configs/routes.js";
 import { showSuccess, showError } from "../../utils/toast";
 import { slugify } from "../../utils/slugify.js";
@@ -17,35 +18,10 @@ import ThumbnailUpload from "../../components/blog/ThumbnailUpload";
 
 import blogApi from "../../api/blog.api";
 
-const trimFields = [
-  "title",
-  "slug",
-  "excerpt",
-  "content",
-  "thumbnail",
-  "seo_title",
-  "seo_description",
-];
-
-const initialBlogValues = {
-  title: "",
-  slug: "",
-  excerpt: "",
-  content: "",
-  thumbnail: "",
-  type: "",
-  tags: [],
-  seo_title: "",
-  seo_description: "",
-  status: "draft",
-  is_featured: false,
-  published_at: "",
-};
-
 const normalizePayload = (values) => ({
   ...values,
 
-  ...Object.fromEntries(trimFields.map((key) => [key, values[key]?.trim?.()])),
+  ...Object.fromEntries(BLOG_TRIM_FIELDS.map((key) => [key, values[key]?.trim?.()])),
 
   published_at: values.published_at,
   tags: values.tags,
@@ -74,7 +50,7 @@ const BlogUpdatePage = () => {
   const [loading, setLoading] = useState(true);
 
   const formik = useFormik({
-    initialValues: initialBlogValues,
+    initialValues: BLOG_INITIAL_VALUES,
     validationSchema: blogValidationSchema,
     validateOnBlur: true,
     validateOnChange: false,

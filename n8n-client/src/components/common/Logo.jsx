@@ -6,7 +6,7 @@ import { ROUTES } from "../../configs/routes";
 import StackRow from "./StackRow";
 import { COLORS } from "../common/Colors";
 
-const Logo = () => {
+const Logo = ({ onDark = false }) => {
   const navigate = useNavigate();
 
   return (
@@ -47,7 +47,7 @@ const Logo = () => {
           fontSize: "1.5rem",
           fontWeight: 900,
           letterSpacing: "-0.5px",
-          color: COLORS.BLACK,
+          color: onDark ? "var(--home-text)" : COLORS.BLACK,
           display: "flex",
           alignItems: "center"
         }}
@@ -56,7 +56,7 @@ const Logo = () => {
         <Box
           component="span"
           sx={{
-            color: COLORS.SECONDARY,
+            color: onDark ? "var(--home-accent)" : COLORS.SECONDARY,
             ml: 0.5,
             fontWeight: 500
           }}

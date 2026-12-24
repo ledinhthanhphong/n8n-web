@@ -1,111 +1,254 @@
+/* Design tokens and shared classes for the home page sections. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --home-bg: #04070d;
+  --home-surface: #0a1019;
+  --home-surface-raised: #0e1621;
+  --home-border: rgba(148, 163, 184, 0.12);
+  --home-border-strong: rgba(148, 163, 184, 0.22);
+  --home-text: #f1f5f9;
+  --home-text-soft: #cbd5e1;
+  --home-muted: #8b98ab;
+  --home-subtle: #5b6678;
+  --home-accent: #2dd4bf;
+  --home-accent-soft: rgba(45, 212, 191, 0.1);
+  --home-accent-border: rgba(45, 212, 191, 0.35);
+  --home-gradient: linear-gradient(135deg, #5eead4 0%, #2dd4bf 45%, #22c55e 100%);
+  --home-font: "Inter", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+.home-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@media (min-width: 600px) {
+  .home-container {
+    padding-inline: 24px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+@media (min-width: 900px) {
+  .home-container {
+    padding-inline: 32px;
   }
 }
 
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
+/* Two classes so these win over MUI Typography's own styles. */
+.home-page .home-eyebrow {
   display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  align-items: center;
+  gap: 6.4px;
+  color: var(--home-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Entrance animation for hero blocks. */
+.home-reveal {
+  animation: home-reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes home-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Workflow illustration in the home hero. */
+.workflow-graph {
+  max-width: 580px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--home-border-strong);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(15, 23, 34, 0.92) 0%, rgba(8, 13, 20, 0.92) 100%);
+  box-shadow:
+    0 40px 120px -20px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 0 80px -30px rgba(45, 212, 191, 0.35);
+  font-family: var(--home-font);
+  animation: workflow-graph-float 7s ease-in-out infinite;
+}
+
+.workflow-graph__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--home-border);
+}
+
+.workflow-graph__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.workflow-graph__dot--red {
+  background: #f87171;
+}
+
+.workflow-graph__dot--yellow {
+  background: #fbbf24;
+}
+
+.workflow-graph__dot--green {
+  background: #34d399;
+}
+
+.workflow-graph__filename {
+  margin-left: 12px;
+  color: var(--home-muted);
+  font-size: 12px;
+}
+
+.workflow-graph__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.workflow-graph__status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.workflow-graph__canvas {
+  position: relative;
+  background: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px) 0 0 / 18px 18px;
+}
+
+.workflow-graph__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.workflow-graph__edge,
+.workflow-graph__edge-flow {
+  fill: none;
+  stroke-width: 2;
+}
+
+.workflow-graph__edge {
+  stroke: rgba(148, 163, 184, 0.28);
+}
+
+.workflow-graph__edge-flow {
+  stroke: var(--home-accent);
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  animation: workflow-graph-flow 1.1s linear infinite;
+}
+
+.workflow-graph__pulse {
+  fill: #5eead4;
+}
+
+.workflow-graph__node-card {
+  fill: #0f1823;
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.workflow-graph__node-badge {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  stroke: currentColor;
+  stroke-opacity: 0.45;
+}
+
+.workflow-graph__node-title {
+  fill: var(--home-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workflow-graph__node-subtitle {
+  fill: var(--home-muted);
+  font-size: 11px;
+}
+
+.workflow-graph__node-port {
+  fill: #0f1823;
+  stroke: rgba(255, 255, 255, 0.35);
+}
+
+.workflow-graph__toast {
+  position: absolute;
+  inset: auto 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin-inline: auto;
+  padding: 7px 14px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 999px;
+  background: rgba(10, 16, 25, 0.9);
+  color: var(--home-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  animation: workflow-graph-toast 4.8s ease-in-out infinite;
+}
+
+.workflow-graph__toast svg {
+  color: #4ade80;
+}
+
+@keyframes workflow-graph-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes workflow-graph-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@keyframes workflow-graph-toast {
+  0%,
+  70% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  78%,
+  96% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal,
+  .workflow-graph,
+  .workflow-graph__edge-flow,
+  .workflow-graph__toast {
+    animation: none;
+  }
+
+  .workflow-graph__pulse {
+    display: none;
+  }
 }

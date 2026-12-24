@@ -1,22 +1,23 @@
-import React, { useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Divider,
-  IconButton,
-  Link,
-  Snackbar,
-  Stack,
-  Typography,
-} from "@mui/material";
-import { Globe, HatGlasses, Mail, Phone } from "lucide-react";
+import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
+import { Alert, Box, Button, InputBase, Snackbar, Typography } from "@mui/material";
 
 import subscribeApi from "../../api/subscribe.api";
-import StackRow from "../common/StackRow";
-import FormTextField from "../form/FormTextField";
+import { CONTACTS } from "../../configs/constants";
+import menuConfigs from "../../configs/menu";
+import Logo from "../common/Logo";
+
+const linkSx = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 1.25,
+  color: "var(--home-muted)",
+  fontSize: 14.5,
+  textDecoration: "none",
+  transition: "color .18s ease",
+  "&:hover": { color: "var(--home-accent)" },
+  "&:focus-visible": { outline: "2px solid var(--home-accent)", outlineOffset: 4, borderRadius: "4px" },
+};
 
 const Footer = () => {
   const [email, setEmail] = useState("");
@@ -34,7 +35,9 @@ const Footer = () => {
     }));
   };
 
-  const handleSubscribe = async () => {
+  const handleSubscribe = async (event) => {
+    event.preventDefault();
+
     if (!email?.trim()) {
       setSnackbar({
         open: true,
@@ -79,168 +82,140 @@ const Footer = () => {
       component="footer"
       sx={{
         mt: "auto",
-        bgcolor: "#020617",
-        color: "#f8fafc",
-        pt: 10,
-        pb: 4,
-        position: "relative",
-        borderTop: "1px solid rgba(34, 197, 94, 0.2)",
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          top: 0,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "80%",
-          height: "1px",
-          background:
-            "linear-gradient(90deg, transparent, #22c55e, transparent)",
-        },
+        bgcolor: "var(--home-bg)",
+        color: "var(--home-text)",
+        textAlign: "left",
+        borderTop: "1px solid var(--home-border)",
+        "&, & .MuiTypography-root": { fontFamily: "var(--home-font)" },
       }}
     >
-      <Container maxWidth="lg">
-        <StackRow
-          justifyContent="space-between"
+      <Box className="home-container" sx={{ pt: { xs: 7, md: 9 }, pb: 4 }}>
+        <Box
           sx={{
-            alignItems: "flex-start",
-            flexDirection: { xs: "column", md: "row" },
-            gap: 6,
-            mb: 8,
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr 1fr", md: "minmax(0, 1.8fr) 1fr 1fr" },
+            columnGap: { xs: 3, md: 8 },
+            rowGap: 6,
           }}
         >
-          <Box sx={{ maxWidth: 380 }}>
-            <Typography
-              variant="h5"
-              fontWeight="900"
-              sx={{ mb: 2, color: "#22c55e" }}
-            >
-              N8N HUB
+          <Box sx={{ gridColumn: { xs: "1 / -1", md: "auto" }, maxWidth: 440 }}>
+            <Logo onDark />
+            <Typography sx={{ mt: 2, color: "var(--home-muted)", fontSize: 15, lineHeight: 1.7 }}>
+              Elevate your automation processes with a workflow library designed by top experts.
             </Typography>
 
-            <Typography
-              variant="body2"
-              sx={{ color: "#94a3b8", mb: 4, lineHeight: 1.7 }}
-            >
-              Elevate your automation processes with a workflow library designed
-              by top experts.
-            </Typography>
-
-            <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
+            <Typography component="label" htmlFor="footer-email" sx={{ display: "block", mt: 4, mb: 1.25, fontSize: 14, fontWeight: 600 }}>
               Subscribe to get the latest workflows
             </Typography>
-
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={1.2}
-              sx={{ width: "100%" }}
+            <Box
+              component="form"
+              noValidate
+              onSubmit={handleSubscribe}
+              sx={{
+                display: "flex",
+                gap: 1,
+                p: 0.6,
+                borderRadius: "14px",
+                bgcolor: "var(--home-surface)",
+                border: "1px solid var(--home-border-strong)",
+                transition: "border-color .18s ease",
+                "&:focus-within": { borderColor: "var(--home-accent-border)" },
+              }}
             >
-              <FormTextField
-                size="small"
+              <InputBase
+                id="footer-email"
+                type="email"
+                autoComplete="email"
                 placeholder="Enter your email..."
-                fullWidth
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  pl: 1.5,
+                  color: "var(--home-text)",
+                  fontFamily: "var(--home-font)",
+                  fontSize: 14.5,
+                  "& input::placeholder": { color: "var(--home-muted)", opacity: 1 },
+                }}
               />
-
               <Button
-                variant="contained"
-                disableElevation
-                onClick={handleSubscribe}
+                type="submit"
                 disabled={loading}
                 sx={{
-                  minWidth: 140,
-                  height: 46,
-                  borderRadius: "12px",
-                  textTransform: "none",
-                  fontWeight: 700,
+                  flexShrink: 0,
+                  height: 42,
+                  px: 2.5,
+                  borderRadius: "10px",
+                  background: "var(--home-gradient)",
+                  color: "#02140f",
+                  fontFamily: "var(--home-font)",
                   fontSize: 14,
-                  bgcolor: "#22c55e",
-                  color: "#fff",
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    bgcolor: "#16a34a",
-                  },
-                  "&:active": {
-                    transform: "scale(0.98)",
-                  },
-                  "&.Mui-disabled": {
-                    bgcolor: "#22c55e",
-                    color: "#fff",
-                    opacity: 0.85,
-                  },
+                  fontWeight: 700,
+                  textTransform: "none",
+                  "&:hover": { background: "var(--home-gradient)", filter: "brightness(1.08)" },
+                  "&.Mui-disabled": { color: "#02140f", opacity: 0.7 },
                 }}
               >
-                {loading ? (
-                  <StackRow sx={{ alignItems: "center", gap: 1 }}>
-                    <CircularProgress size={16} sx={{ color: "#fff" }} />
-                    Sending...
-                  </StackRow>
-                ) : (
-                  "Subscribe"
-                )}
+                {loading ? "Sending..." : "Subscribe"}
               </Button>
-            </Stack>
+            </Box>
           </Box>
 
-          <Box
-            sx={{
-              p: 3,
-              borderRadius: "16px",
-              bgcolor: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              backdropFilter: "blur(10px)",
-              minWidth: 260,
-            }}
-          >
-            <Typography variant="subtitle1" fontWeight="700" sx={{ mb: 3 }}>
-              Contact & Connect
-            </Typography>
+          <FooterColumn title="Explore">
+            {menuConfigs.topBar.map((item) => (
+              <Box key={item.path} component="li">
+                <Box component={RouterLink} to={item.path} sx={linkSx}>
+                  {item.mainTitle}
+                </Box>
+              </Box>
+            ))}
+          </FooterColumn>
 
-            <Stack spacing={1.5}>
-              <ContactItem
-                icon={<Mail size={18} />}
-                text="contact@n8n.io"
-                href="mailto:contact@n8n.io"
-              />
-              <ContactItem
-                icon={<Phone size={18} />}
-                text="+84 123 456 789"
-                href="tel:+84123456789"
-              />
-              <ContactItem
-                icon={<Globe size={18} />}
-                text="n8n.io"
-                href="https://n8n.io"
-              />
-              <ContactItem
-                icon={<HatGlasses size={18} />}
-                text="Zalo: n8nHub"
-                href="https://zalo.me"
-              />
-            </Stack>
-          </Box>
-        </StackRow>
+          <FooterColumn title="Contact">
+            {CONTACTS.map(({ icon, text, href }) => {
+              const Icon = icon;
+              return (
+                <Box key={href} component="li">
+                  <Box
+                    component="a"
+                    href={href}
+                    {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                    sx={linkSx}
+                  >
+                    <Icon size={16} aria-hidden style={{ flexShrink: 0 }} />
+                    {text}
+                  </Box>
+                </Box>
+              );
+            })}
+          </FooterColumn>
+        </Box>
 
-        <Divider sx={{ borderColor: "rgba(255,255,255,0.05)", mb: 4 }} />
-
-        <StackRow
-          justifyContent="space-between"
+        <Box
           sx={{
-            alignItems: "center",
-            flexDirection: { xs: "column-reverse", sm: "row" },
-            gap: 3,
+            mt: { xs: 6, md: 8 },
+            pt: 3,
+            borderTop: "1px solid var(--home-border)",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            gap: 2,
           }}
         >
-          <Typography variant="caption" sx={{ color: "#64748b" }}>
+          <Typography sx={{ color: "var(--home-muted)", fontSize: 13 }}>
             © {new Date().getFullYear()} n8n Hub. All rights reserved.
           </Typography>
-
-          <StackRow sx={{ alignItems: "center", columnGap: "20px" }}>
-            <FooterLink small>Privacy Policy</FooterLink>
-            <FooterLink small>Terms of Service</FooterLink>
-          </StackRow>
-        </StackRow>
-      </Container>
+          <Box sx={{ display: "flex", gap: 3 }}>
+            <Box component="a" href="#" sx={{ ...linkSx, fontSize: 13 }}>
+              Privacy Policy
+            </Box>
+            <Box component="a" href="#" sx={{ ...linkSx, fontSize: 13 }}>
+              Terms of Service
+            </Box>
+          </Box>
+        </Box>
+      </Box>
 
       <Snackbar
         open={snackbar.open}
@@ -269,70 +244,15 @@ const Footer = () => {
   );
 };
 
-const ContactItem = ({ icon, text, href }) => (
-  <Box
-    component="a"
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    sx={{
-      display: "flex",
-      alignItems: "center",
-      gap: 2,
-      px: 2,
-      py: 1.2,
-      borderRadius: "10px",
-      cursor: "pointer",
-      transition: "all 0.25s ease",
-      textDecoration: "none",
-      "&:hover": {
-        bgcolor: "rgba(34, 197, 94, 0.08)",
-        transform: "translateX(4px)",
-      },
-    }}
-  >
-    <Box sx={{ color: "#22c55e" }}>{icon}</Box>
-
-    <Typography variant="body2" sx={{ color: "#cbd5f5", flex: 1 }}>
-      {text}
+const FooterColumn = ({ title, children }) => (
+  <Box>
+    <Typography component="h2" sx={{ mb: 2.5, fontSize: 14, fontWeight: 600 }}>
+      {title}
     </Typography>
-
-    <Typography sx={{ color: "#22c55e", fontSize: 12 }}>→</Typography>
+    <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "grid", gap: 1.75 }}>
+      {children}
+    </Box>
   </Box>
-);
-
-const FooterLink = ({ children, small }) => (
-  <Link
-    href="#"
-    underline="none"
-    sx={{
-      fontSize: small ? "12px" : "14px",
-      color: "#94a3b8",
-      transition: "0.3s",
-      "&:hover": {
-        color: "#22c55e",
-      },
-    }}
-  >
-    {children}
-  </Link>
-);
-
-const SocialIcon = ({ icon }) => (
-  <IconButton
-    size="small"
-    sx={{
-      color: "#94a3b8",
-      bgcolor: "rgba(255,255,255,0.03)",
-      "&:hover": {
-        color: "#22c55e",
-        bgcolor: "rgba(34, 197, 94, 0.1)",
-        transform: "translateY(-3px)",
-      },
-    }}
-  >
-    {icon}
-  </IconButton>
 );
 
 export default Footer;

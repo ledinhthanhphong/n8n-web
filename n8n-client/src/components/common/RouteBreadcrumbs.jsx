@@ -1,15 +1,7 @@
-import { Home, Settings, User, UserCog, Users } from "lucide-react";
 import { useMatches } from "react-router-dom";
 
+import { BREADCRUMB_ICONS } from "../../configs/constants";
 import CustomBreadcrumbs from "./CustomBreadcrumbs";
-
-const ICONS = {
-  home: Home,
-  users: Users,
-  user: User,
-  settings: Settings,
-  account: UserCog,
-};
 
 const RouteBreadcrumbs = () => {
   const matches = useMatches();
@@ -21,7 +13,7 @@ const RouteBreadcrumbs = () => {
   });
 
   const items = crumbs.map((c, i) => {
-    const Icon = c.iconKey ? ICONS[c.iconKey] : null;
+    const Icon = c.iconKey ? BREADCRUMB_ICONS[c.iconKey] : null;
 
     return {
       label: c.label,

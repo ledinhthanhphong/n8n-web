@@ -1,492 +1,376 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  Box,
-  Button,
-  Typography,
-  Chip,
-  TextField,
-  InputAdornment,
-  Stack,
-} from "@mui/material";
-import { Search, Zap, Link2, Bot } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import articleApi from "../../api/article.api";
-import { ROUTES, ROUTES_GEN } from "../../configs/routes";
-import { LoadingPage } from "../../pages/bases/LoadingPage";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Box, Button, InputBase, MenuItem, Select, Typography } from "@mui/material";
+import { RefreshCw, Search, SearchX, X } from "lucide-react";
 
-const ArticleHomePage = () => {
-  const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [categories, setCategories] = useState(["All"]);
+import articleApi from "../../api/article.api";
+import {
+  CATEGORY_ALL,
+  STATUS,
+  WORKFLOW_FETCH_LIMIT,
+  WORKFLOW_PAGE_SIZE,
+  WORKFLOW_SORT_OPTIONS,
+  categoryLabel,
+} from "../../configs/constants";
+import WorkflowCard, { WorkflowCardSkeleton } from "./WorkflowCard";
+
+const priceOf = (a) => Number(a.final_price ?? a.price) || 0;
+
+const SORTERS = {
+  popular: (a, b) => (Number(b.sales_count) || 0) - (Number(a.sales_count) || 0),
+  newest: (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+  price_asc: (a, b) => priceOf(a) - priceOf(b),
+  price_desc: (a, b) => priceOf(b) - priceOf(a),
+};
+
+const searchableText = (a) =>
+  [a.title, a.description, a.category, a.slug].filter(Boolean).join(" ").toLowerCase();
+
+const chipSx = (active) => ({
+  flexShrink: 0,
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 0.75,
+  height: 36,
+  px: 1.75,
+  borderRadius: 999,
+  border: `1px solid ${active ? "var(--home-accent-border)" : "var(--home-border)"}`,
+  bgcolor: active ? "var(--home-accent-soft)" : "transparent",
+  color: active ? "var(--home-accent)" : "var(--home-text-soft)",
+  fontFamily: "var(--home-font)",
+  fontSize: 13.5,
+  fontWeight: active ? 600 : 500,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+  transition: "all .18s ease",
+  "&:hover": { borderColor: "var(--home-accent-border)", color: "var(--home-text)" },
+  "&:focus-visible": { outline: "2px solid var(--home-accent)", outlineOffset: 2 },
+});
+
+const ArticleHomePage = ({ search, onSearchChange }) => {
   const [articles, setArticles] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [reloadKey, setReloadKey] = useState(0);
+  const [category, setCategory] = useState(CATEGORY_ALL);
+  const [sort, setSort] = useState("popular");
+  const [visible, setVisible] = useState(WORKFLOW_PAGE_SIZE);
+
+  const deferredSearch = useDeferredValue(search);
+
+  // Reset pagination whenever the search changes (state adjustment during render).
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (search !== prevSearch) {
+    setPrevSearch(search);
+    setVisible(WORKFLOW_PAGE_SIZE);
+  }
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        const [articlesRes, categoriesRes] = await Promise.all([
-          articleApi.list(),
-          articleApi.getCategories(),
-        ]);
-
-        setArticles(articlesRes?.success && Array.isArray(articlesRes.posts) ? articlesRes.posts : []);
-
-        const backendCategories = Array.isArray(categoriesRes?.categories)
-          ? categoriesRes.categories.filter((item) => Boolean(item)).map((item) => String(item))
-          : [];
-
-        setCategories(["All", ...Array.from(new Set(backendCategories))]);
-      } catch (error) {
-        console.error("Failed to fetch articles or categories:", error);
-        setArticles([]);
-      } finally {
-        setIsLoading(false);
-      }
+    let ignore = false;
+    articleApi
+      .list({ status: STATUS.PUBLISHED, limit: WORKFLOW_FETCH_LIMIT })
+      .then((res) => {
+        if (ignore) return;
+        setArticles(Array.isArray(res?.posts) ? res.posts : []);
+        setStatus("ready");
+      })
+      .catch((error) => {
+        if (ignore) return;
+        console.error("Failed to fetch workflows:", error);
+        setStatus("error");
+      });
+    return () => {
+      ignore = true;
     };
-    fetchData();
-  }, []);
+  }, [reloadKey]);
 
-  const filteredArticles = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    return articles.filter((article) => {
-      const title = article?.title?.toLowerCase();
-      const description = article?.description?.toLowerCase();
-      const articleCategory = article?.category?.toLowerCase();
-      const type = article?.type?.toLowerCase();
-      const slug = article?.slug?.toLowerCase();
-      const matchSearch =
-        !keyword ||
-        title.includes(keyword) ||
-        description.includes(keyword) ||
-        articleCategory.includes(keyword) ||
-        type.includes(keyword) ||
-        slug.includes(keyword);
-
-      const matchCategory =
-        category === "All" || articleCategory === category.toLowerCase();
-      return matchSearch && matchCategory;
+  // Categories derived from published workflows, so empty categories never show.
+  const categories = useMemo(() => {
+    const counts = new Map();
+    articles.forEach((a) => {
+      const key = String(a.category || "").trim().toLowerCase();
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
     });
-  }, [articles, search, category]);
-  const visibleArticles = filteredArticles.slice(0, 9);
-  if (isLoading) return <LoadingPage />;
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [articles]);
+
+  const filtered = useMemo(() => {
+    const keyword = deferredSearch.trim().toLowerCase();
+    return articles
+      .filter((a) => category === CATEGORY_ALL || String(a.category || "").toLowerCase() === category)
+      .filter((a) => !keyword || searchableText(a).includes(keyword))
+      .sort(SORTERS[sort]);
+  }, [articles, category, deferredSearch, sort]);
+
+  const shown = filtered.slice(0, visible);
+  const hasFilters = category !== CATEGORY_ALL || search.trim() !== "";
+
+  const selectCategory = (value) => {
+    setCategory(value);
+    setVisible(WORKFLOW_PAGE_SIZE);
+  };
+
+  const clearFilters = () => {
+    selectCategory(CATEGORY_ALL);
+    onSearchChange("");
+  };
+
+  const retry = () => {
+    setStatus("loading");
+    setReloadKey((k) => k + 1);
+  };
 
   return (
     <Box
-      sx={{
-        minHeight: "70vh",
-        width: "100vw",
-        position: "relative",
-        left: "50%",
-        right: "50%",
-        marginLeft: "-50vw",
-        marginRight: "-50vw",
-        bgcolor: "#05080d",
-        color: "#f8fafc",
-        py: { xs: 5, md: 7 },
-        px: { xs: 3, md: 6, lg: 10 },
-      }}
+      component="section"
+      id="workflows"
+      aria-labelledby="workflows-title"
+      sx={{ bgcolor: "var(--home-bg)", color: "var(--home-text)", textAlign: "left", py: { xs: 8, md: 11 }, scrollMarginTop: "72px" }}
     >
-      <Box sx={{ width: "100%", maxWidth: 1280, mx: "auto" }}>
-
+      <Box className="home-container">
+        {/* heading */}
         <Box
           sx={{
             display: "flex",
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", md: "center" },
             flexDirection: { xs: "column", md: "row" },
-            gap: 3,
+            alignItems: { xs: "flex-start", md: "flex-end" },
+            justifyContent: "space-between",
+            gap: 2,
             mb: 4,
           }}
         >
           <Box>
+            <Typography className="home-eyebrow">Marketplace</Typography>
             <Typography
-              sx={{
-                fontSize: { xs: 28, md: 38 },
-                fontWeight: 950,
-                lineHeight: 1.05,
-                letterSpacing: "-0.06em",
-              }}
+              id="workflows-title"
+              component="h2"
+              sx={{ mt: 1.25, fontFamily: "var(--home-font)", fontSize: { xs: 30, md: 40 }, fontWeight: 750, letterSpacing: "-0.03em", lineHeight: 1.1 }}
             >
-              Featured Workflows{" "}
-              <Box component="span" sx={{ color: "rgba(148,163,184,0.25)" }}>
-                — pick yours
-              </Box>
+              Featured workflows
+            </Typography>
+            <Typography sx={{ mt: 1.25, color: "var(--home-muted)", fontSize: 16, maxWidth: 520 }}>
+              Battle-tested templates you can import into n8n in one click.
             </Typography>
           </Box>
 
-          <TextField
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search workflows..."
-            sx={{
-              width: { xs: "100%", md: 320 },
-              "& .MuiOutlinedInput-root": {
-                height: 52,
-                borderRadius: 3,
-                bgcolor: "rgba(255,255,255,0.045)",
-                color: "#e2e8f0",
-                border: "1px solid rgba(255,255,255,0.08)",
-                "& fieldset": { border: "none" },
-              },
-              "& input::placeholder": {
-                color: "rgba(226,232,240,0.45)",
-              },
-            }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search size={18} color="#64748b" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
+          {status === "ready" && (
+            <Typography sx={{ color: "var(--home-muted)", fontSize: 14 }} aria-live="polite">
+              <Box component="span" sx={{ color: "var(--home-text)", fontWeight: 600 }}>
+                {filtered.length}
+              </Box>{" "}
+              {filtered.length === 1 ? "workflow" : "workflows"}
+            </Typography>
+          )}
         </Box>
 
-        <Box sx={{ display: "flex", gap: 1.2, flexWrap: "wrap", mb: 4 }}>
-          {categories.map((item) => (
-            <Chip
-              key={item}
-              label={item}
-              onClick={() => setCategory(item)}
-              sx={{
-                px: 1,
-                height: 38,
-                borderRadius: 999,
-                fontWeight: 700,
-                cursor: "pointer",
-                transition: "all .22s ease",
-
-                color:
-                  category === item
-                    ? "#20e0ca"
-                    : "rgba(226,232,240,0.55)",
-
-                bgcolor:
-                  category === item
-                    ? "rgba(32,224,202,0.12)"
-                    : "rgba(255,255,255,0.025)",
-
-                border:
-                  category === item
-                    ? "1px solid rgba(32,224,202,0.45)"
-                    : "1px solid rgba(255,255,255,0.08)",
-
-                backdropFilter: "blur(10px)",
-
-                "&:hover": {
-                  transform: "translateY(-2px)",
-                  color: "#20e0ca",
-                  bgcolor: "rgba(32,224,202,0.10)",
-                  border: "1px solid rgba(32,224,202,0.32)",
-                  boxShadow: "0 10px 24px rgba(32,224,202,0.12)",
-                },
-
-                "&:active": {
-                  transform: "scale(0.96)",
-                },
-              }}
-            />
-          ))}
-        </Box>
-
+        {/* sticky toolbar */}
         <Box
           sx={{
-            display: "grid",
-            gap: 3,
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "repeat(2, minmax(0, 1fr))",
-              lg: "repeat(3, minmax(0, 1fr))",
-            },
-          }}
-        >
-          {visibleArticles.map((article, index) => (
-            <Box
-              key={article._id || article.slug}
-              sx={{
-                minHeight: 390,
-                borderRadius: 4,
-                overflow: "hidden",
-                border: "1px solid rgba(148,163,184,0.14)",
-                bgcolor: "linear-gradient(180deg, #111a25 0%, #080c12 100%)",
-                background:
-                  "linear-gradient(180deg, rgba(17,26,37,0.96), rgba(8,12,18,0.98))",
-                boxShadow: "0 24px 70px rgba(0,0,0,0.28)",
-                display: "flex",
-                flexDirection: "column",
-                transition: "0.25s ease",
-                "&:hover": {
-                  transform: "translateY(-8px)",
-                  borderColor: "rgba(32,224,202,0.35)",
-                },
-              }}
-            >
-              <Box
-                sx={{
-                  height: 175,
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundImage:
-                    "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
-                  backgroundSize: "32px 32px",
-                }}
-              >
-                {article.badge && (
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      top: 16,
-                      left: 16,
-                      px: 1.4,
-                      py: 0.5,
-                      borderRadius: 999,
-                      color: "#fbbf24",
-                      bgcolor: "rgba(251,191,36,0.1)",
-                      border: "1px solid rgba(251,191,36,0.35)",
-                      fontSize: 11,
-                      fontWeight: 900,
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {article.badge}
-                  </Box>
-                )}
-
-                <Typography sx={{ fontSize: 42 }}>
-                  {["🏃", "🕸️", "📧", "🎯", "✍️", "🧾"][index % 6]}
-                </Typography>
-                <Box
-                  sx={{
-                    position: "absolute",
-                    bottom: 18,
-                    display: "flex",
-                    gap: 2,
-                  }}
-                >
-                  {[Zap, Link2, Bot].map((Icon, i) => (
-                    <Box
-                      key={i}
-                      sx={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 2,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        bgcolor: "rgba(32,224,202,0.1)",
-                        border: "1px solid rgba(32,224,202,0.42)",
-                      }}
-                    >
-                      <Icon size={15} color="#20e0ca" />
-                    </Box>
-                  ))}
-                </Box>
-              </Box>
-              <Box sx={{ p: 2.5, flex: 1 }}>
-                <Typography
-                  sx={{
-                    color: "#20e0ca",
-                    fontSize: 12,
-                    fontWeight: 900,
-                    textTransform: "uppercase",
-                    mb: 1.5,
-                  }}
-                >
-                  {article.category || "Workflow"} · {article.node_count || 0} nodes
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: 17,
-                    fontWeight: 900,
-                    lineHeight: 1.35,
-                    mb: 1.5,
-                    minHeight: 46,
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
-                >
-                  {article.title}
-                </Typography>
-                <Typography
-                  sx={{
-                    color: "rgba(226,232,240,0.46)",
-                    fontSize: 14,
-                    lineHeight: 1.7,
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
-                >
-                  {article.description}
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  px: 2.5,
-                  py: 2,
-                  borderTop: "1px solid rgba(148,163,184,0.12)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 2,
-                }}
-              >
-                <Typography sx={{ color: "#22c55e", fontSize: 13 }}>
-                  ●
-                </Typography>
-                <Typography
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: 13,
-                    color: "#f8fafc",
-                  }}
-                >
-                  {article.sales_count} sold
-                </Typography>
-                {Number(article.discount || 0) > 0 && (
-                  <Typography
-                    sx={{
-                      color: "rgba(226,232,240,0.38)",
-                      fontWeight: 900,
-                      fontSize: 20,
-                      textDecoration: "line-through",
-                      textDecorationThickness: "2px",
-                    }}
-                  >
-                    ${article.price}
-                  </Typography>
-                )}
-
-                <Typography
-                  sx={{
-                    position: "relative",
-                    color: "#20e0ca",
-                    fontWeight: 950,
-                    fontSize: 22,
-                    letterSpacing: "-0.03em",
-                    textShadow: "0 0 24px rgba(32,224,202,0.35)",
-                  }}
-                >
-                  {article.price_formatted}
-                </Typography>
-                <Button
-                  onClick={() => navigate(ROUTES_GEN.articleDetail(article.slug))}
-                  sx={{
-                    minWidth: 92,
-                    height: 38,
-                    color: "#e2e8f0",
-                    bgcolor: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(148,163,184,0.2)",
-                    borderRadius: 2.2,
-                    px: 2,
-                    textTransform: "none",
-                    fontWeight: 900,
-                    "&:hover": {
-                      bgcolor: "rgba(32,224,202,0.1)",
-                      borderColor: "rgba(32,224,202,0.35)",
-                      color: "#20e0ca",
-                    },
-                  }}
-                >
-                  Preview
-                </Button>
-              </Box>
-            </Box>
-          ))}
-        </Box>
-        <Box
-          sx={{
-            mt: 8,
-            p: { xs: 4, md: 6 },
-            borderRadius: 5,
-            border: "1px solid rgba(32,224,202,0.22)",
-            background:
-              "linear-gradient(135deg, rgba(32,224,202,0.15), rgba(15,23,42,0.4), rgba(2,6,23,0.9))",
+            position: "sticky",
+            top: 72,
+            zIndex: 5,
+            mx: { xs: -2.5, sm: -3, md: 0 },
+            px: { xs: 2.5, sm: 3, md: 0 },
+            py: 1.5,
+            mb: 3,
+            bgcolor: "rgba(4,7,13,0.82)",
+            backdropFilter: "saturate(140%) blur(12px)",
+            borderBottom: "1px solid var(--home-border)",
             display: "flex",
-            alignItems: { xs: "flex-start", md: "center" },
-            justifyContent: "space-between",
-            flexDirection: { xs: "column", md: "row" },
-            gap: 3,
+            flexDirection: { xs: "column", lg: "row" },
+            alignItems: { xs: "stretch", lg: "center" },
+            gap: 1.5,
           }}
         >
-          <Box>
-            <Typography
-              sx={{
-                color: "#20e0ca",
-                fontSize: 12,
-                fontWeight: 900,
-                letterSpacing: 2,
-                textTransform: "uppercase",
-                mb: 2,
-              }}
-            >
-              Custom Solutions
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: { xs: 30, md: 40 },
-                fontWeight: 950,
-                lineHeight: 1.08,
-                letterSpacing: "-0.05em",
-              }}
-            >
-              Workflow not found
-              <br />
-              Is this right for you?
-            </Typography>
-
-            <Typography sx={{ mt: 1.5, color: "rgba(226,232,240,0.5)" }}>
-              We build complete, customized solutions tailored to your processes
-              and needs.
-            </Typography>
+          <Box
+            role="tablist"
+            aria-label="Filter by category"
+            sx={{
+              display: "flex",
+              gap: 1,
+              flex: 1,
+              minWidth: 0,
+              overflowX: "auto",
+              scrollbarWidth: "none",
+              "&::-webkit-scrollbar": { display: "none" },
+            }}
+          >
+            <Box component="button" type="button" role="tab" aria-selected={category === CATEGORY_ALL} onClick={() => selectCategory(CATEGORY_ALL)} sx={chipSx(category === CATEGORY_ALL)}>
+              All
+              <Box component="span" sx={{ opacity: 0.6, fontSize: 12 }}>{articles.length || ""}</Box>
+            </Box>
+            {categories.map(([name, count]) => (
+              <Box
+                key={name}
+                component="button"
+                type="button"
+                role="tab"
+                aria-selected={category === name}
+                onClick={() => selectCategory(name)}
+                sx={chipSx(category === name)}
+              >
+                {categoryLabel(name)}
+                <Box component="span" sx={{ opacity: 0.6, fontSize: 12 }}>{count}</Box>
+              </Box>
+            ))}
           </Box>
 
-          <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
-            <Button
-              onClick={() => navigate(ROUTES.CUSTOM_BUILT)}
+          <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+            <Box
               sx={{
-                height: 54,
-                px: 4,
-                borderRadius: 3,
-                bgcolor: "#38e39f",
-                color: "#03100b",
-                fontWeight: 900,
-                textTransform: "none",
-                "&:hover": { bgcolor: "#20e0ca" },
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                height: 40,
+                px: 1.5,
+                width: { lg: 260 },
+                borderRadius: "12px",
+                bgcolor: "var(--home-surface)",
+                border: "1px solid var(--home-border)",
+                transition: "border-color .2s",
+                "&:focus-within": { borderColor: "var(--home-accent-border)" },
               }}
             >
-              Get a Custom Quote →
-            </Button>
+              <Search size={16} color="var(--home-muted)" aria-hidden />
+              <InputBase
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search workflows…"
+                slotProps={{ input: { "aria-label": "Search workflows" } }}
+                sx={{ flex: 1, color: "var(--home-text)", fontSize: 14, fontFamily: "var(--home-font)", "& input::placeholder": { color: "var(--home-subtle)", opacity: 1 } }}
+              />
+              {search && (
+                <Box
+                  component="button"
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => onSearchChange("")}
+                  sx={{ display: "grid", placeItems: "center", p: 0.25, border: 0, bgcolor: "transparent", color: "var(--home-muted)", cursor: "pointer", "&:hover": { color: "var(--home-text)" } }}
+                >
+                  <X size={15} />
+                </Box>
+              )}
+            </Box>
 
-            <Button
-              onClick={() => navigate(ROUTES.ABOUT)}
+            <Select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setVisible(WORKFLOW_PAGE_SIZE);
+              }}
+              SelectDisplayProps={{ "aria-label": "Sort workflows" }}
+              MenuProps={{
+                slotProps: {
+                  paper: {
+                    sx: { mt: 0.75, bgcolor: "var(--home-surface-raised)", color: "var(--home-text)", border: "1px solid var(--home-border)", borderRadius: "12px" },
+                  },
+                },
+              }}
               sx={{
-                height: 54,
-                px: 3,
-                borderRadius: 3,
-                color: "rgba(226,232,240,0.55)",
-                border: "1px solid rgba(148,163,184,0.22)",
-                textTransform: "none",
-                fontWeight: 800,
+                height: 40,
+                minWidth: { xs: 150, sm: 180 },
+                borderRadius: "12px",
+                bgcolor: "var(--home-surface)",
+                color: "var(--home-text)",
+                fontSize: 14,
+                fontFamily: "var(--home-font)",
+                "& .MuiOutlinedInput-notchedOutline": { borderColor: "var(--home-border)" },
+                "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "var(--home-border-strong)" },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "var(--home-accent-border)", borderWidth: 1 },
+                "& .MuiSelect-icon": { color: "var(--home-muted)" },
               }}
             >
-              See process
-            </Button>
+              {WORKFLOW_SORT_OPTIONS.map((s) => (
+                <MenuItem key={s.value} value={s.value} sx={{ fontSize: 14, "&.Mui-selected": { bgcolor: "var(--home-accent-soft)", color: "var(--home-accent)" } }}>
+                  {s.label}
+                </MenuItem>
+              ))}
+            </Select>
           </Box>
         </Box>
+
+        {/* content */}
+        {status === "error" ? (
+          <EmptyState
+            icon={<RefreshCw size={22} />}
+            title="Couldn't load workflows"
+            text="Please check your connection and try again."
+            action={<GhostButton onClick={retry}>Try again</GhostButton>}
+          />
+        ) : status === "ready" && filtered.length === 0 ? (
+          <EmptyState
+            icon={<SearchX size={22} />}
+            title="No workflows match your filters"
+            text={hasFilters ? "Try a different keyword or category." : "New workflows are coming soon."}
+            action={hasFilters && <GhostButton onClick={clearFilters}>Clear filters</GhostButton>}
+          />
+        ) : (
+          <Box
+            aria-busy={status === "loading"}
+            sx={{
+              display: "grid",
+              gap: { xs: 2.5, md: 3 },
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0,1fr))", lg: "repeat(3, minmax(0,1fr))" },
+            }}
+          >
+            {status === "loading"
+              ? Array.from({ length: 6 }, (_, i) => <WorkflowCardSkeleton key={i} />)
+              : shown.map((article) => <WorkflowCard key={article._id || article.slug} article={article} />)}
+          </Box>
+        )}
+
+        {status === "ready" && filtered.length > visible && (
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.25, mt: 5 }}>
+            <GhostButton onClick={() => setVisible((v) => v + WORKFLOW_PAGE_SIZE)}>Load more workflows</GhostButton>
+            <Typography sx={{ color: "var(--home-subtle)", fontSize: 13 }}>
+              Showing {shown.length} of {filtered.length}
+            </Typography>
+          </Box>
+        )}
       </Box>
     </Box>
   );
 };
+
+const GhostButton = ({ children, ...props }) => (
+  <Button
+    {...props}
+    sx={{
+      height: 44,
+      px: 3,
+      borderRadius: "12px",
+      color: "var(--home-text)",
+      fontWeight: 600,
+      fontSize: 14,
+      textTransform: "none",
+      border: "1px solid var(--home-border-strong)",
+      bgcolor: "rgba(255,255,255,0.03)",
+      "&:hover": { bgcolor: "var(--home-accent-soft)", borderColor: "var(--home-accent-border)", color: "var(--home-accent)" },
+    }}
+  >
+    {children}
+  </Button>
+);
+
+const EmptyState = ({ icon, title, text, action }) => (
+  <Box
+    sx={{
+      py: { xs: 8, md: 10 },
+      px: 3,
+      borderRadius: "18px",
+      border: "1px dashed var(--home-border-strong)",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      textAlign: "center",
+    }}
+  >
+    <Box sx={{ width: 48, height: 48, borderRadius: "14px", display: "grid", placeItems: "center", bgcolor: "var(--home-accent-soft)", color: "var(--home-accent)", mb: 2 }}>
+      {icon}
+    </Box>
+    <Typography sx={{ fontSize: 18, fontWeight: 650, color: "var(--home-text)" }}>{title}</Typography>
+    <Typography sx={{ mt: 0.75, color: "var(--home-muted)", fontSize: 14.5 }}>{text}</Typography>
+    {action && <Box sx={{ mt: 3 }}>{action}</Box>}
+  </Box>
+);
 
 export default ArticleHomePage;

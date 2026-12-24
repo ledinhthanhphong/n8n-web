@@ -23,13 +23,7 @@ import {
 
 import blogApi from "../../api/blog.api";
 import { LoadingPage } from "../bases/LoadingPage";
-import { FILTERS } from "../../configs/constants";
-
-const TYPE_COLOR = {
-  case_study: "#60a5fa",
-  news_update: "#34d399",
-  technical_guide: "#fbbf24",
-};
+import { BLOG_TYPE_COLORS, FILTERS } from "../../configs/constants";
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
@@ -61,7 +55,7 @@ const BlogDetailPage = () => {
   if (isLoading) return <LoadingPage />;
 
   const typeLabel = FILTERS.find((f) => f.value === blog.type)?.label || blog.type || "Blog";
-  const typeColor = TYPE_COLOR[blog.type] || "#a78bfa";
+  const typeColor = BLOG_TYPE_COLORS[blog.type] || "#a78bfa";
   const tags = Array.isArray(blog.tags) ? blog.tags : [];
 
   return (

@@ -1,4 +1,15 @@
 import {
+  Download,
+  Globe,
+  Home,
+  Mail,
+  Phone,
+  Search,
+  Settings,
+  User,
+  UserCog,
+  Webhook,
+  Sheet,
   BookOpen,
   Calculator,
   Ellipsis,
@@ -376,6 +387,22 @@ export const STATSHOME = [
   { value: "48h", label: "Support" },
 ];
 
+export const WORKFLOW_GRAPH = {
+  fileName: "lead-qualification.json",
+  message: "Workflow executed successfully · 1.2s",
+  nodes: [
+    { id: "webhook", title: "Webhook", subtitle: "New lead", icon: Webhook, color: "#f97316", x: 24, y: 168, width: 138 },
+    { id: "agent", title: "AI Agent", subtitle: "Qualify lead", icon: Bot, color: "#a78bfa", x: 214, y: 168, width: 148 },
+    { id: "slack", title: "Slack", subtitle: "Notify team", icon: MessageSquare, color: "#38bdf8", x: 412, y: 72, width: 130 },
+    { id: "sheets", title: "Sheets", subtitle: "Append row", icon: Sheet, color: "#22c55e", x: 412, y: 264, width: 130 },
+  ],
+  edges: [
+    { id: "webhook-agent", path: "M162 200 H214", delay: "0s" },
+    { id: "agent-slack", path: "M362 200 C388 200 386 104 412 104", delay: "0.35s" },
+    { id: "agent-sheets", path: "M362 200 C388 200 386 296 412 296", delay: "0.7s" },
+  ],
+};
+
 export const CATEGORY_OPTIONS = [
   { title: "Marketing", value: "marketing" },
   { title: "AI Automation", value: "ai" },
@@ -386,6 +413,13 @@ export const CATEGORY_OPTIONS = [
   { title: "Sales", value: "sales" },
   { title: "Finance", value: "finance" },
 ];
+
+const CATEGORY_LABELS = Object.fromEntries(CATEGORY_OPTIONS.map((c) => [c.value, c.title]));
+export const categoryLabel = (value) => {
+  const key = String(value || "").trim().toLowerCase();
+  if (!key) return "Workflow";
+  return CATEGORY_LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
+};
 
 export const BADGE_OPTIONS = [
   { title: "Hot", value: "hot" },
@@ -479,4 +513,93 @@ export const labelStyle = {
   textAlign: "left",
   display: "block",
   whiteSpace: "nowrap",
+};
+
+/* Home */
+export const WORKFLOW_PAGE_SIZE = 9;
+export const WORKFLOW_FETCH_LIMIT = 100;
+export const CATEGORY_ALL = "all";
+
+export const WORKFLOW_SORT_OPTIONS = [
+  { value: "popular", label: "Most popular" },
+  { value: "newest", label: "Newest" },
+  { value: "price_asc", label: "Price: low to high" },
+  { value: "price_desc", label: "Price: high to low" },
+];
+
+export const BADGE_STYLES = {
+  hot: { label: "Hot", color: "#fb7185" },
+  new: { label: "New", color: "#38bdf8" },
+  sale: { label: "Sale", color: "#fbbf24" },
+  featured: { label: "Featured", color: "#a78bfa" },
+  "best-seller": { label: "Best seller", color: "#34d399" },
+};
+
+// Hues for the fallback cover of workflows without an image.
+export const COVER_HUES = [168, 199, 258, 24, 330, 142];
+
+export const HOME_STEPS = [
+  {
+    icon: Search,
+    title: "Pick a workflow",
+    text: "Browse production-ready templates by category, price or popularity.",
+  },
+  {
+    icon: Download,
+    title: "Import in one click",
+    text: "Download the JSON, import it into n8n Cloud or self-hosted, add your credentials.",
+  },
+  {
+    icon: Rocket,
+    title: "Automate & scale",
+    text: "Follow the setup guide and go live in minutes — with 30-day author support.",
+  },
+];
+
+/* Layout */
+export const CONTACTS = [
+  { icon: Mail, text: "contact@n8n.io", href: "mailto:contact@n8n.io" },
+  { icon: Phone, text: "+84 123 456 789", href: "tel:+84123456789" },
+  { icon: Globe, text: "n8n.io", href: "https://n8n.io" },
+  { icon: MessageCircle, text: "Zalo: n8nHub", href: "https://zalo.me" },
+];
+
+export const BREADCRUMB_ICONS = {
+  home: Home,
+  users: Users,
+  user: User,
+  settings: Settings,
+  account: UserCog,
+};
+
+/* Blog */
+export const BLOG_TRIM_FIELDS = [
+  "title",
+  "slug",
+  "excerpt",
+  "content",
+  "thumbnail",
+  "seo_title",
+  "seo_description",
+];
+
+export const BLOG_INITIAL_VALUES = {
+  title: "",
+  slug: "",
+  excerpt: "",
+  content: "",
+  thumbnail: "",
+  type: "",
+  tags: [],
+  seo_title: "",
+  seo_description: "",
+  status: "draft",
+  is_featured: false,
+  published_at: "",
+};
+
+export const BLOG_TYPE_COLORS = {
+  case_study: "#60a5fa",
+  news_update: "#34d399",
+  technical_guide: "#fbbf24",
 };
