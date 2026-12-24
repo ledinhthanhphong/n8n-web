@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 
+import { getOptimizedImage } from "../../utils/image.util";
 import { getResourceType } from "../../utils/resource.util";
 
-const ResourceCover = ({ resource, className = "", loading = "lazy" }) => {
+const ResourceCover = ({ resource, className = "", loading = "lazy", imageWidth = 800 }) => {
   const [failedSrc, setFailedSrc] = useState(null);
   const { icon: Icon, color } = getResourceType(resource.type);
   const showImage = resource.thumbnail && resource.thumbnail !== failedSrc;
@@ -12,7 +13,7 @@ const ResourceCover = ({ resource, className = "", loading = "lazy" }) => {
     <div className={`resource-cover ${className}`} style={{ "--type-color": color }}>
       {showImage ? (
         <img
-          src={resource.thumbnail}
+          src={getOptimizedImage(resource.thumbnail, imageWidth)}
           alt=""
           loading={loading}
           decoding="async"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import ResourceFilterBar from "../../components/resource/ResourceFilterBar";
@@ -6,11 +6,10 @@ import ResourceHero from "../../components/resource/ResourceHero";
 import ResourceList from "../../components/resource/ResourceList";
 import { RESOURCE_PAGE_SIZE, RESOURCE_TYPES, STATUS } from "../../configs/constants";
 import useAsyncData from "../../hooks/useAsyncData";
+import useDebouncedSearch from "../../hooks/useDebouncedSearch";
 import { scrollToSection } from "../../utils/scroll.util";
 
 import resourceApi from "../../api/resource.api";
-
-const SEARCH_DELAY = 300;
 
 const fetchStats = async () => (await resourceApi.getStats()).data;
 
@@ -21,8 +20,6 @@ const ResourcePage = () => {
   const type = RESOURCE_TYPES.some((item) => item.value === typeParam) ? typeParam : "";
   const keyword = searchParams.get("search") ?? "";
   const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1);
-
-  const [search, setSearch] = useState(keyword);
 
   const updateParams = useCallback(
     (changes) => {
@@ -38,13 +35,8 @@ const ResourcePage = () => {
     [setSearchParams],
   );
 
-  useEffect(() => {
-    const nextKeyword = search.trim();
-    if (nextKeyword === keyword) return undefined;
-
-    const timer = setTimeout(() => updateParams({ search: nextKeyword, page: null }), SEARCH_DELAY);
-    return () => clearTimeout(timer);
-  }, [search, keyword, updateParams]);
+  const commitSearch = useCallback((value) => updateParams({ search: value, page: null }), [updateParams]);
+  const [search, setSearch] = useDebouncedSearch(keyword, commitSearch);
 
   const fetchResources = useCallback(async () => {
     const response = await resourceApi.list({

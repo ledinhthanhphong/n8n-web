@@ -33,7 +33,7 @@ const ResourceDetailPage = () => {
 
     return (
       <>
-        <ResourceCover resource={resource} className="resource-detail__cover" loading="eager" />
+        <ResourceCover resource={resource} className="resource-detail__cover" loading="eager" imageWidth={1600} />
         <div className="resource-detail__layout">
           <ResourceMainContent resource={resource} />
           <ResourceSidebar resource={resource} />
