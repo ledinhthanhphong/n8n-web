@@ -1,141 +1,42 @@
-import { Box, Button, Stack } from '@mui/material';
-import { toast } from 'react-toastify';
-import { useEffect, useState } from 'react';
-import { useFormik } from 'formik';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { COLORS } from '../../components/common/Colors';
-import { LoadingPage } from '../bases/LoadingPage';
-import { ROUTES } from '../../configs/routes';
-import FormTextField from '../../components/form/FormTextField';
-import MPaper from '../../components/common/MPaper';
-import RouteBreadcrumbs from '../../components/common/RouteBreadcrumbs';
-import StackCol from "../../components/common/StackCol";
-import StackRow from '../../components/common/StackRow';
-
-import { userUpdateSchema } from '../../validation/user.validation';
-import LANGUAGE from "../../utils/language.util";
-import userApi from '../../api/user.api';
+import userApi from "../../api/user.api";
+import AdminHeader from "../../components/admin/AdminHeader";
+import UserForm from "../../components/user/UserForm";
+import { ROUTES } from "../../configs/routes";
+import useAsyncData from "../../hooks/useAsyncData";
+import { showError, showSuccess } from "../../utils/toast";
+import { LoadingPage } from "../bases/LoadingPage";
 
 const UserUpdatePage = () => {
-  const navigate = useNavigate();
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const listPath = `${ROUTES.USER.LIST}${state?.listSearch ?? ""}`;
 
-  const [userData, setUserData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const fetchUser = useCallback(() => userApi.byId(id), [id]);
+  const { data: user, error, loading } = useAsyncData(fetchUser);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await userApi.byId(id);
-        setUserData(res);
-      } catch (error) {
-        toast.error(error?.message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchUser();
-  }, [id]);
+    if (!error) return;
+    showError(error.message || "Unable to load this user");
+    navigate(ROUTES.USER.LIST, { replace: true });
+  }, [error, navigate]);
 
-  const form = useFormik({
-    enableReinitialize: true,
-    initialValues: {
-      display_name: userData?.display_name,
-      email: userData?.email,
-      phone: userData?.phone,
-    },
-    validationSchema: userUpdateSchema,
-    onSubmit: async (values) => {
-      setIsSaving(true);
-      try {
-        await userApi.update(id, values);
-        toast.success("UPDATE SUCCESS");
-        setTimeout(() => navigate(ROUTES.USER.LIST), 800);
-      } catch (error) {
-        toast.error(error?.message);
-      } finally {
-        setIsSaving(false);
-      }
-    }
-  });
-
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter") event.preventDefault();
+  const handleSubmit = async (values) => {
+    await userApi.update(id, values);
+    showSuccess("User updated successfully");
+    navigate(listPath);
   };
 
-  if (isLoading) return <LoadingPage />;
+  if (loading || error) return <LoadingPage />;
 
   return (
-    <Box
-      component="form"
-      onSubmit={form.handleSubmit}
-      onKeyDown={handleKeyPress}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        minHeight: '80vh',
-        width: '100%',
-        py: 5
-      }}
-    >
-      <StackCol
-        sx={{
-          width: { xs: '95%', sm: '80%', md: '60%', lg: '50%' },
-          maxWidth: "1200px",
-          gap: 3,
-        }}
-      >
-        {/* Breadcrumbs */}
-        <RouteBreadcrumbs />
-
-        <MPaper
-          sx={{
-            width: '100%',
-            borderRadius: 2,
-            p: { xs: 3, md: 6 },
-            boxShadow: 3
-          }}
-        >
-          <StackCol gap={3}>
-            <FormTextField
-              id="display_name"
-              form={form}
-              title={LANGUAGE.USER.DISPLAY_NAME}
-              sx={{ mb: 3 }}
-            />
-            <FormTextField
-              id="phone"
-              form={form}
-              title={LANGUAGE.USER.PHONE}
-              sx={{ mb: 3 }}
-            />
-            <FormTextField
-              id="email"
-              form={form}
-              title={LANGUAGE.USER.EMAIL}
-              sx={{ mb: 3 }}
-            />
-
-            <StackRow justifyContent="center" sx={{ mt: 2 }}>
-              <Button
-                variant="contained"
-                type="submit"
-                sx={{
-                  width: { xs: '100%', md: 200 },
-                  backgroundColor: COLORS.SECONDARY
-                }}
-                disabled={isSaving}
-              >
-                {isSaving ? "SAVING..." : LANGUAGE.BUTTON.UPDATE}
-              </Button>
-            </StackRow>
-          </StackCol>
-        </MPaper>
-      </StackCol>
-    </Box>
+    <div className="admin-page admin-page--narrow">
+      <AdminHeader title="Edit user" text="Update contact details and account access." />
+      <UserForm key={id} user={user} cancelTo={listPath} onSubmit={handleSubmit} />
+    </div>
   );
 };
 

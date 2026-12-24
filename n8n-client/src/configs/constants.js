@@ -551,3 +551,22 @@ export const AUTH_BACKDROP_GRAPHS = [
     ],
   },
 ];
+
+/* Users */
+export const USER_STATUS = {
+  ACTIVE: "active",
+  INACTIVE: "inactive",
+};
+
+export const USER_STATUS_LABELS = {
+  [USER_STATUS.ACTIVE]: "Active",
+  [USER_STATUS.INACTIVE]: "Inactive",
+};
+
+export const USER_STATUS_TABS = [
+  { value: "", label: "All" },
+  { value: USER_STATUS.ACTIVE, label: "Active" },
+  { value: USER_STATUS.INACTIVE, label: "Inactive" },
+];
+
+export const USER_PAGE_SIZE = 10;

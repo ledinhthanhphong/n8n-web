@@ -33,6 +33,7 @@ export const messageUser = {
   OTP_INVALID: "Invalid verification code",
   OTP_EXPIRED: "Verification code has expired",
   USER_NOT_FOUND: "User not found",
+  USER_DELETED: "User has been deleted successfully",
   USER_INACTIVE: "Account is inactive. Please contact the administrator",
 };
 

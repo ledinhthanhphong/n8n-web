@@ -1,9 +1,10 @@
 import z from "zod";
-import { USER_ROLE, USER_STATUS } from "../configs/enum.js";
+import { USER_STATUS } from "../configs/enum.js";
+import { messageInvalid, messageRequired } from "../configs/messages.js";
 
-const DEFAULT_ROLE = USER_ROLE.USER;
-const ROLE_VALUES = Object.values(USER_ROLE);
-const STATUS_VALUES = Object.values(USER_STATUS);
+const MAX_PAGE_SIZE = 100;
+
+const status = z.enum(Object.values(USER_STATUS), messageInvalid("Status"));
 
 export const userLoginRequest = z.object({
   email: z.string().email("Invalid email"),
@@ -18,10 +19,20 @@ export const userCreateRequest = z.object({
   profile_image: z.string().trim().optional(),
 });
 
-export const userUpdateRequest = z.object({
-  display_name: z.string().trim().optional(),
-  email: z.string().email().nonempty(),
-  phone: z.string().trim().optional(),
+export const userUpdateRequest = z
+  .object({
+    display_name: z.string().trim().min(1, messageRequired("Display name")),
+    email: z.string().trim().email(messageInvalid("Email")),
+    phone: z.string().trim().min(1, messageRequired("Phone")),
+    status,
+  })
+  .partial();
+
+export const userListRequest = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(10),
+  search: z.string().trim().max(100).optional(),
+  status: status.optional(),
 });
 
 export const userUpdateProfileRequest = z.object({

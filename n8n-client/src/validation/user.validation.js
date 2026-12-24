@@ -1,5 +1,6 @@
 import { object, ref, string } from "yup";
 
+import { USER_STATUS } from "../configs/constants";
 import LANGUAGE from "../utils/language.util";
 
 export const userLoginSchema = object({
@@ -27,13 +28,15 @@ export const userCreateSchema = object({
 });
 
 export const userUpdateSchema = object({
-  display_name: string().required(
+  display_name: string().trim().required(
     LANGUAGE.FIELD_REQUIRED(LANGUAGE.USER.DISPLAY_NAME),
   ),
-  phone: string().required(LANGUAGE.FIELD_REQUIRED(LANGUAGE.USER.PHONE)),
+  phone: string().trim().required(LANGUAGE.FIELD_REQUIRED(LANGUAGE.USER.PHONE)),
   email: string()
+    .trim()
     .email(LANGUAGE.FIELD_INVALID(LANGUAGE.USER.EMAIL))
     .required(LANGUAGE.FIELD_REQUIRED(LANGUAGE.USER.EMAIL)),
+  status: string().oneOf(Object.values(USER_STATUS)).required(),
 });
 
 export const userChangePasswordSchema = object({

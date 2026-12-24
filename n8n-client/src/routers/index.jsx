@@ -119,7 +119,7 @@ const router = createBrowserRouter([
                 element: <Page
                   state={APP_STATE.USER}
                   element={<UserUpdatePage />}
-                  roles={[ROLES.ADMIN, ROLES.MANAGER]}
+                  roles={[ROLES.ADMIN]}
                 />,
                 handle: {
                   breadcrumb: {

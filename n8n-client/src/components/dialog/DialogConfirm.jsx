@@ -1,5 +1,4 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
-import { BG_COLORS, COLORS, COLORS_BTN } from "../common/Colors";
 import LANGUAGE from "../../utils/language.util";
 
 const DialogConfirm = ({
@@ -39,7 +38,7 @@ const DialogConfirm = ({
         <Button
           onClick={onClose}
           variant="outlined"
-          color="error"
+          color="inherit"
           sx={{ px: 3 }}
         >
           {cancelText ?? LANGUAGE.BUTTON.CANCEL}
@@ -47,17 +46,10 @@ const DialogConfirm = ({
         <Button
           onClick={onConfirm}
           variant="contained"
-          disabled={loading}
+          color="error"
+          disableElevation
           loading={loading}
-          sx={{
-            px: 3,
-            bgcolor: COLORS_BTN.DELETE,
-            color: COLORS.WHITE,
-            '&:hover': {
-              bgcolor: BG_COLORS.DELETE,
-            },
-            boxShadow: 'none',
-          }}
+          sx={{ px: 3 }}
         >
           {confirmText ?? LANGUAGE.BUTTON.CONFIRM}
         </Button>

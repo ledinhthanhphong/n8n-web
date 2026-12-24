@@ -8,10 +8,7 @@ export const USER_STATUS = {
   INACTIVE: "inactive",
 };
 
-export const USER_SEARCH_FIELDS = {
-  EMAIL: "email",
-  DISPLAY_NAME: "display_name",
-};
+export const USER_SEARCH_FIELDS = ["display_name", "email", "phone"];
 
 export const RESOURCE_TYPES = {
   DOCUMENTATION: "documentation",

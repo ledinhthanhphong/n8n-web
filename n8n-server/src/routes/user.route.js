@@ -2,8 +2,9 @@ import express from "express";
 
 import { userController } from "../controllers/index.js";
 import { allTokenRequired, adminTokenRequired } from "../middlewares/auth.middleware.js";
-import { validateRequest } from "../middlewares/validate.middleware.js";
+import { validateQuery, validateRequest } from "../middlewares/validate.middleware.js";
 import {
+  userListRequest,
   userLoginRequest,
   userUpdateProfileRequest,
   userUpdateRequest,
@@ -40,6 +41,7 @@ router.put(
 router.get(
   "/",
   adminTokenRequired,
+  validateQuery(userListRequest),
   userController.list
 );
 
@@ -52,7 +54,6 @@ router.post(
 router.get(
   "/:id",
   adminTokenRequired,
-  userController.userById,
   userController.getById
 );
 
@@ -60,14 +61,12 @@ router.put(
   "/:id",
   adminTokenRequired,
   validateRequest(userUpdateRequest),
-  userController.userById,
   userController.update
 );
 
 router.delete(
   "/:id",
   adminTokenRequired,
-  userController.userById,
   userController.remove
 );
 

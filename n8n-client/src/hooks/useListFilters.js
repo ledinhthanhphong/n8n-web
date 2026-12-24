@@ -4,12 +4,12 @@ import { useSearchParams } from "react-router-dom";
 import useDebouncedSearch from "./useDebouncedSearch";
 
 /**
- * Type, keyword and page of a public listing.
+ * Type, keyword and page of a listing. `typeKey` is the URL parameter that holds the type.
  * They live in the URL, so they survive a reload or coming back from a detail page.
  */
-const useListFilters = (types) => {
+const useListFilters = (types, typeKey = "type") => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const typeParam = searchParams.get("type");
+  const typeParam = searchParams.get(typeKey);
   const type = types.some((item) => item.value === typeParam) ? typeParam : "";
   const keyword = searchParams.get("search") ?? "";
   const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1);
@@ -33,7 +33,7 @@ const useListFilters = (types) => {
 
   const clearFilters = () => {
     setSearch("");
-    updateParams({ type: null, search: null, page: null });
+    updateParams({ [typeKey]: null, search: null, page: null });
   };
 
   return {
@@ -43,9 +43,9 @@ const useListFilters = (types) => {
     search,
     hasFilters: Boolean(type || keyword || page > 1),
     setSearch,
-    setType: (value) => updateParams({ type: value, page: null }),
+    setType: (value) => updateParams({ [typeKey]: value, page: null }),
     setPage: (value) => updateParams({ page: value > 1 ? value : null }),
-    showKeyword: (value) => updateParams({ type: null, search: value, page: null }),
+    showKeyword: (value) => updateParams({ [typeKey]: null, search: value, page: null }),
     clearFilters,
   };
 };

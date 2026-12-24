@@ -1,235 +1,121 @@
-import {
-  Box,
-  Paper,
-  Button,
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from "@mui/material";
-import { Trash } from "lucide-react";
-import { toast } from "react-toastify";
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
-import { ButtonEdit } from "../../components/common/ButtonEdit";
-import { COLORS } from "../../components/common/Colors";
-import { LoadingPage } from "../bases/LoadingPage";
-import { ROUTES_GEN } from "../../configs/routes";
-import CustomPagination from "../../components/pagination/CustomPagination";
-import RouteBreadcrumbs from "../../components/common/RouteBreadcrumbs";
-import StackRow from "../../components/common/StackRow";
-import useParams from "../../hooks/use-params";
+import { useCallback, useState } from "react";
+import { CircleAlert, Users } from "lucide-react";
 
 import userApi from "../../api/user.api";
+import AdminFilterBar from "../../components/admin/AdminFilterBar";
+import AdminHeader from "../../components/admin/AdminHeader";
+import AdminMessage from "../../components/admin/AdminMessage";
 import DialogDeleteAlert from "../../components/dialog/DialogDeleteAlert";
-import ButtonDelete from "../../components/common/ButtonDelete";
+import CustomPagination from "../../components/pagination/CustomPagination";
+import UserTable from "../../components/user/UserTable";
+import { USER_PAGE_SIZE, USER_STATUS_TABS } from "../../configs/constants";
+import useAsyncData from "../../hooks/useAsyncData";
+import useListFilters from "../../hooks/useListFilters";
+import { showError, showSuccess } from "../../utils/toast";
 
 const UserListPage = () => {
-  const navigate = useNavigate();
-  const { addParams, getParams } = useParams();
+  const {
+    type: status,
+    keyword,
+    page,
+    search,
+    hasFilters,
+    setType: setStatus,
+    setSearch,
+    setPage,
+    clearFilters,
+  } = useListFilters(USER_STATUS_TABS, "status");
 
-  const initialPage = useMemo(() => {
-    const params = getParams();
-    return Number(params.page);
-  }, [getParams]);
+  const [deleteUser, setDeleteUser] = useState(null);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  const [users, setUsers] = useState([]);
-  const [page, setPage] = useState(initialPage);
-  const [pageCount, setPageCount] = useState(1);
-  const [query, setQuery] = useState({ page: initialPage });
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingTable, setIsLoadingTable] = useState(false);
-  const [reload, setReload] = useState(0);
-  const [openDelete, setOpenDelete] = useState(false);
-  const [deleteId, setDeleteId] = useState(null);
-  const [deleteLoading, setDeleteLoading] = useState(false);
+  const fetchUsers = useCallback(
+    () => userApi.list({ page, limit: USER_PAGE_SIZE, search: keyword, status }),
+    [page, keyword, status],
+  );
+  const { data, error, loading, reload } = useAsyncData(fetchUsers);
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        setIsLoadingTable(true);
+  const users = data?.items;
+  const pageCount = data?.pagination.total_pages ?? 1;
+  const isEmpty = users?.length === 0;
 
-        const response = await userApi.list(query);
-
-        setUsers(Array.isArray(response.users) ? response.users : []);
-        setPageCount(Math.ceil(response.count / 10));
-      } catch (error) {
-        toast.error(error?.message);
-      } finally {
-        setIsLoadingTable(false);
-        setIsLoading(false);
-      }
-    };
-
-    fetchUsers();
-  }, [query, reload]);
-
-  const handleChange = (_, value) => {
-    setPage(value);
-    addParams(value);
-    setQuery({ page: value });
+  const askDelete = (user) => {
+    setDeleteUser(user);
+    setConfirming(true);
   };
 
-  const handleDetail = (id) => {
-    navigate(ROUTES_GEN.userDetail(id));
-  };
+  const handleDelete = async () => {
+    setDeleting(true);
 
-  const handleDeleteClick = (id) => {
-    setDeleteId(id);
-    setOpenDelete(true);
-  };
-
-  const handleConfirmDelete = async () => {
     try {
-      setDeleteLoading(true);
-      await userApi.remove(deleteId);
-      toast.success("Deleted successfully");
-      setReload((r) => r + 1);
-    } catch (error) {
-      toast.error(error?.message || "Delete failed");
+      await userApi.remove(deleteUser.id);
+      showSuccess("User deleted successfully");
+
+      // Deleting the only row of the last page would leave an empty page behind.
+      if (users?.length === 1 && page > 1) setPage(page - 1);
+      else reload();
+    } catch (deleteError) {
+      showError(deleteError?.message || "Delete failed");
     } finally {
-      setDeleteLoading(false);
-      setOpenDelete(false);
-      setDeleteId(null);
+      setDeleting(false);
+      setConfirming(false);
     }
   };
 
-  if (isLoading) {
-    return <LoadingPage />;
-  }
-
   return (
-    <Box sx={{ width: "100%", py: 4 }}>
-      <Box
-        sx={{
-          width: "100%",
-          maxWidth: "1200px",
-          mx: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: 3,
-        }}
-      >
-        <StackRow justifyContent="space-between" alignItems="center">
-          <RouteBreadcrumbs />
-        </StackRow>
+    <div className="admin-page">
+      <AdminHeader title="Users" />
 
-        <TableContainer
-          component={Paper}
-          sx={{
-            border: COLORS.BORDER_TOP_BAR,
-            borderRadius: "12px",
-            bgcolor: COLORS.WHITE,
-            boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.05)",
-            overflow: "hidden",
-          }}
-        >
-          <Table sx={{ minWidth: 850 }}>
-            <TableHead>
-              <TableRow
-                sx={{
-                  bgcolor: "#f8f9fa",
-                  "& th": {
-                    borderBottom: "1px solid #e0e0e0",
-                  },
-                }}
-              >
-                <TableCell
-                  sx={{
-                    fontWeight: 600,
-                    whiteSpace: "nowrap",
-                    color: COLORS.BLUE,
-                    pl: "30px",
-                    position: "sticky",
-                    top: 0,
-                    zIndex: 10,
-                    fontSize: { xs: 14, md: 16 },
-                  }}
-                >
-                  FULL NAME
-                </TableCell>
+      <section className="admin-card">
+        <AdminFilterBar
+          tabs={USER_STATUS_TABS}
+          tab={status}
+          counts={data?.counts}
+          search={search}
+          placeholder="Search name, email or phone…"
+          onTabChange={setStatus}
+          onSearchChange={setSearch}
+        />
 
-                <TableCell
-                  sx={{
-                    fontWeight: 600,
-                    whiteSpace: "normal",
-                    color: COLORS.BLUE,
-                    pl: 1,
-                    position: "sticky",
-                    top: 0,
-                    zIndex: 10,
-                    fontSize: { xs: 14, md: 16 },
-                  }}
-                >
-                  EMAIL
-                </TableCell>
-
-                <TableCell
-                  sx={{
-                    fontWeight: 600,
-                    whiteSpace: "normal",
-                    color: COLORS.BLUE,
-                    pl: 1,
-                    position: "sticky",
-                    top: 0,
-                    zIndex: 10,
-                    fontSize: { xs: 14, md: 16 },
-                  }}
-                >
-                  PHONE
-                </TableCell>
-
-                <TableCell sx={{ width: 80 }} />
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {!isLoadingTable &&
-                users.map((item) => (
-                  <TableRow key={item.id} hover>
-                    <TableCell sx={{ pl: "30px" }}>
-                      {item.display_name}
-                    </TableCell>
-
-                    <TableCell>{item.email}</TableCell>
-
-                    <TableCell>{item.phone}</TableCell>
-
-                    <TableCell align="right" sx={{ pr: "30px" }}>
-                      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-                        <ButtonEdit onClick={() => handleDetail(item._id || item.id)} />
-                        <ButtonDelete onClick={() => handleDeleteClick(item._id || item.id)} />
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-
-        {users.length > 0 && (
-          <StackRow justifyContent="flex-start">
-            <CustomPagination
-              page={page}
-              pageCount={pageCount}
-              onChange={handleChange}
-            />
-          </StackRow>
+        {error && (
+          <AdminMessage icon={CircleAlert} title="Unable to load users" text={error.message}>
+            <button type="button" className="admin-btn" onClick={reload}>
+              Try again
+            </button>
+          </AdminMessage>
         )}
-      </Box>
+
+        {!error && isEmpty && (
+          <AdminMessage
+            icon={Users}
+            title="No users found"
+            text={hasFilters ? "No account matches these filters." : "New accounts will appear here."}
+          >
+            {hasFilters && (
+              <button type="button" className="admin-btn" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
+          </AdminMessage>
+        )}
+
+        {!error && !isEmpty && <UserTable users={users} loading={loading} onDelete={askDelete} />}
+      </section>
+
+      {pageCount > 1 && (
+        <CustomPagination page={page} pageCount={pageCount} onChange={(_, value) => setPage(value)} />
+      )}
+
       <DialogDeleteAlert
         title="Delete user"
-        description="Are you sure you want to delete this user?"
-        open={openDelete}
-        onClose={() => setOpenDelete(false)}
-        onConfirm={handleConfirmDelete}
-        loading={deleteLoading}
+        description={`Delete ${deleteUser?.display_name || deleteUser?.email}? This cannot be undone.`}
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={handleDelete}
+        loading={deleting}
       />
-    </Box>
+    </div>
   );
 };
 

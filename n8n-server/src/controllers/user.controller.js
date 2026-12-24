@@ -1,7 +1,6 @@
 import _ from "lodash";
 
 import { ApiResponse } from "../configs/response.js";
-import { buildSearchQuery } from "../utils/query.util.js";
 import { CONSTANTS } from "../configs/constants.js";
 import {
   generateRandomSalt,
@@ -12,7 +11,7 @@ import { jwtEncode } from "../utils/jwt.util.js";
 import { logError } from "../configs/logger.js";
 import { messageUser } from "../configs/messages.js";
 import { User } from "../models/user.model.js";
-import { USER_ROLE, USER_STATUS, USER_SEARCH_FIELDS } from "../configs/enum.js";
+import { USER_ROLE, USER_STATUS } from "../configs/enum.js";
 import userService from "../service/user.service.js";
 
 const initAdminUser = async () => {
@@ -87,104 +86,38 @@ const verifyToken = (req, res) => {
 };
 
 // ===== USER =====
-const userById = async (req, res, next) => {
-  try {
-    const user = await userService.findOne({ _id: req.params.id });
-    if (!user)
-      return ApiResponse.NotFound(res, messageUser.USER_DOES_NOT_EXIST);
-
-    req.targetUser = user;
-    next();
-  } catch (err) {
-    ApiResponse.InternalServerError(res, err);
-  }
-};
-
-const getById = (req, res) => {
-  return ApiResponse.OK(res, req.targetUser);
-};
-
+// Express 5 forwards rejected promises to the global error handler.
 const create = async (req, res) => {
-  try {
-    const userData = req.validatedBody;
+  const { full_name, password, ...data } = req.validatedBody;
+  const salt = generateRandomSalt();
 
-    const existingEmail = await userService.findOne({ email: userData.email });
-    if (existingEmail) {
-      return ApiResponse.BadRequest(res, messageUser.USER_EXISTED_WITH_EMAIL);
-    }
+  const user = await userService.create({
+    ...data,
+    display_name: full_name,
+    salt,
+    password: await hashPassword(password, salt),
+    role: USER_ROLE.USER,
+  });
 
-    const existingPhone = await userService.findOne({ phone: userData.phone });
-    if (existingPhone) {
-      return ApiResponse.BadRequest(res, messageUser.USER_EXISTED_WITH_PHONE);
-    }
-
-    const salt = generateRandomSalt();
-    const password = await hashPassword(userData.password, salt);
-
-    userData.salt = salt;
-    userData.password = password;
-    userData.display_name = userData.full_name;
-    userData.created_by = req.user ? req.user.id : null;
-    userData.role = USER_ROLE.USER;
-
-    const saved = await userService.create(userData);
-    return ApiResponse.Created(res, saved);
-  } catch (error) {
-    ApiResponse.InternalServerError(res, error);
-  }
-};
-
-const update = async (req, res) => {
-  try {
-    const userTarget = req.targetUser;
-    const userData = req.validatedBody;
-
-    if (userData.email && userData.email !== userTarget.email) {
-      const existingUser = await userService.findOne({ email: userData.email });
-      if (existingUser) {
-        return ApiResponse.BadRequest(res, messageUser.USER_EXISTED);
-      }
-    }
-
-    const updated = Object.assign(userTarget, userData);
-
-    if (updated.last_name || updated.first_name) {
-      updated.display_name =
-        `${updated.last_name || ""} ${updated.first_name || ""}`.trim();
-    }
-
-    const result = await userService.save(updated);
-    return ApiResponse.OK(res, result);
-  } catch (err) {
-    ApiResponse.InternalServerError(res, err);
-  }
+  return ApiResponse.Created(res, user);
 };
 
 const list = async (req, res) => {
-  try {
-    let query = {};
+  return ApiResponse.OK(res, await userService.list(req.validatedQuery));
+};
 
-    query.role =
-      req.user.role === USER_ROLE.ADMIN
-        ? { $ne: USER_ROLE.ADMIN }
-        : { $in: [USER_ROLE.USER] };
+const getById = async (req, res) => {
+  return ApiResponse.OK(res, await userService.getManaged(req.params.id));
+};
 
-    const searchQuery = buildSearchQuery(req.query.search, USER_SEARCH_FIELDS);
-    if (searchQuery) query = { ...query, ...searchQuery };
+const update = async (req, res) => {
+  return ApiResponse.OK(res, await userService.updateManaged(req.params.id, req.validatedBody));
+};
 
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 10;
+const remove = async (req, res) => {
+  await userService.removeManaged(req.params.id);
 
-    const { users, count } = await userService.list(
-      query,
-      (page - 1) * limit,
-      limit,
-    );
-
-    return ApiResponse.OK(res, { users, count });
-  } catch (error) {
-    ApiResponse.InternalServerError(res, error);
-  }
+  return ApiResponse.OK(res, { message: messageUser.USER_DELETED });
 };
 
 // ===== PROFILE =====
@@ -215,24 +148,6 @@ const profileUpdate = async (req, res) => {
   }
 };
 
-const remove = async (req, res) => {
-  try {
-    const userTarget = req.targetUser;
-
-    if (userTarget.role === USER_ROLE.ADMIN) {
-      return ApiResponse.Forbidden(res, "Cannot delete admin user");
-    }
-
-    await userService.remove(userTarget._id);
-
-    return ApiResponse.OK(res, {
-      message: "Deleted successfully",
-    });
-  } catch (error) {
-    ApiResponse.InternalServerError(res, error);
-  }
-};
-
 export default {
   initAdminUser,
   login,
@@ -240,7 +155,6 @@ export default {
   create,
   update,
   getById,
-  userById,
   remove,
   list,
   profile,
