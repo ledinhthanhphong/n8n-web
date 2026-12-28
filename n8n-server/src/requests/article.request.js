@@ -8,6 +8,7 @@ import {
   paginationFields,
   requiredText,
   searchField,
+  tagsField,
 } from "./base.request.js";
 
 // Descriptions are plain text; only real tags are removed, so "a < b" is kept.
@@ -38,6 +39,8 @@ export const createArticleRequest = z.object({
   featured: booleanField.optional(),
   sales_count: amount("Sales count").optional(),
   node_count: amount("Node count").optional(),
+  integrations: tagsField.optional(),
+  requirements: z.string().trim().max(2000, "Requirements must not exceed 2000 characters").optional(),
   image: optionalUrl("Image"),
   workflow: optionalUrl("Workflow"),
 });

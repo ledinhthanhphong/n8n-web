@@ -1,6 +1,6 @@
 import * as Yup from "yup";
 
-import { BADGE_OPTIONS, STATUS } from "../configs/constants";
+import { ARTICLE_MAX_INTEGRATIONS, BADGE_OPTIONS, STATUS } from "../configs/constants";
 import LANGUAGE from "../utils/language.util";
 
 const requiredText = (label) => Yup.string().trim().required(LANGUAGE.FIELD_REQUIRED(label));
@@ -31,6 +31,10 @@ export const articleValidationSchema = Yup.object({
   discount: optionalNumber("Discount").max(100, "Discount cannot exceed 100%"),
   node_count: optionalNumber("Node count").integer("Node count must be a whole number"),
   category: Yup.string().trim(),
+  integrations: Yup.array()
+    .of(Yup.string().trim())
+    .max(ARTICLE_MAX_INTEGRATIONS, `Maximum ${ARTICLE_MAX_INTEGRATIONS} integrations allowed`),
+  requirements: Yup.string().trim().max(2000, "Requirements must not exceed 2000 characters"),
   badge: Yup.string().oneOf(
     BADGE_OPTIONS.map((option) => option.value),
     LANGUAGE.FIELD_INVALID("Badge"),

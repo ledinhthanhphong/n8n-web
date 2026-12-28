@@ -74,6 +74,17 @@ const articleSchema = new Schema(
       min: 0,
     },
 
+    integrations: {
+      type: [String],
+      default: [],
+    },
+
+    requirements: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     created_by: { type: Schema.Types.ObjectId, ref: "User" },
     updated_by: { type: Schema.Types.ObjectId, ref: "User" },
   },

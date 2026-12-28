@@ -2,15 +2,16 @@ import { useState } from "react";
 import { Sparkles } from "lucide-react";
 
 import articleApi from "../../api/article.api";
-import { CATEGORY_OPTIONS } from "../../configs/constants";
+import { ARTICLE_MAX_INTEGRATIONS, CATEGORY_OPTIONS } from "../../configs/constants";
 import useAsyncData from "../../hooks/useAsyncData";
 import { showError } from "../../utils/toast";
 import FormQuoteField from "../form/FormQuoteField";
+import FormTagsInput from "../form/FormTagsInput";
 import AdminFormSection from "../admin/AdminFormSection";
 
 const DEFAULT_CATEGORIES = CATEGORY_OPTIONS.map((option) => option.value);
 
-const fetchCategories = async () => (await articleApi.getCategories()).categories.filter(Boolean);
+const fetchCategories = async () => (await articleApi.getCategories()).categories;
 
 const ArticleContentFields = ({ form }) => {
   const [generating, setGenerating] = useState(false);
@@ -58,6 +59,21 @@ const ArticleContentFields = ({ form }) => {
         placeholder="What does this workflow automate, and who is it for?"
         multiline
         minRows={8}
+        form={form}
+      />
+      <FormTagsInput
+        id="integrations"
+        title="Integrations"
+        placeholder="HubSpot, Slack, OpenAI"
+        maxTags={ARTICLE_MAX_INTEGRATIONS}
+        form={form}
+      />
+      <FormQuoteField
+        id="requirements"
+        title="Requirements"
+        placeholder="Accounts, API keys and n8n version the buyer needs"
+        multiline
+        minRows={4}
         form={form}
       />
       <div className="admin-form__row">

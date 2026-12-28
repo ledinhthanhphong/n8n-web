@@ -29,6 +29,10 @@ export const messageUser = {
   USER_INACTIVE: "Account is inactive. Please contact the administrator",
 };
 
+export const messageArticle = {
+  HAS_ORDERS: "This article has orders. Unpublish it instead so that buyers keep their download",
+};
+
 export const BLOG_MESSAGES = {
   CREATE_SUCCESS: "Create blog successfully",
   GET_ALL_SUCCESS: "Get blogs successfully",

@@ -9,11 +9,14 @@ import ArticlePurchase from "../../components/article/ArticlePurchase";
 import ResourceMessage from "../../components/resource/ResourceMessage";
 import { ROUTES } from "../../configs/routes";
 import useAsyncData from "../../hooks/useAsyncData";
+import usePageMeta from "../../hooks/usePageMeta";
+import { toPlainText } from "../../utils/article.util";
 
 const ArticleDetailPage = () => {
   const { slug } = useParams();
   const fetchArticle = useCallback(async () => (await articleApi.getBySlug(slug)).data, [slug]);
   const { data: article, error, loading, reload } = useAsyncData(fetchArticle);
+  usePageMeta(article?.title, toPlainText(article?.description));
 
   const renderContent = () => {
     if (loading) {

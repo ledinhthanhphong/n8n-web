@@ -29,7 +29,7 @@ export const toArticleFormValues = (article) => ({
 export const toArticlePayload = ({ image_file: image, workflow_file: workflow, ...values }) => {
   const formData = new FormData();
   Object.entries({ ...values, image, workflow }).forEach(([key, value]) => {
-    if (value !== null && value !== undefined) formData.append(key, value);
+    if (value !== null && value !== undefined) formData.append(key, Array.isArray(value) ? JSON.stringify(value) : value);
   });
 
   return formData;

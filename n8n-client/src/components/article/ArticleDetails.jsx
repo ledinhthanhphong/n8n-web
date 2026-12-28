@@ -10,6 +10,24 @@ const ArticleDetails = ({ article }) => (
       <p className="article-detail__description">{toPlainText(article.description)}</p>
     </section>
 
+    {article.integrations?.length > 0 && (
+      <section>
+        <h2>Works with</h2>
+        <ul className="resource-tags">
+          {article.integrations.map((integration) => (
+            <li key={integration}>{integration}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {article.requirements && (
+      <section>
+        <h2>What you need</h2>
+        <p className="article-detail__description">{article.requirements}</p>
+      </section>
+    )}
+
     <section>
       <h2>Frequently asked questions</h2>
       <div className="article-faq">

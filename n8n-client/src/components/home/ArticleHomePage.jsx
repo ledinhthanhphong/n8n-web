@@ -6,7 +6,6 @@ import articleApi from "../../api/article.api";
 import {
   CATEGORY_ALL,
   STATUS,
-  WORKFLOW_FETCH_LIMIT,
   WORKFLOW_PAGE_SIZE,
   WORKFLOW_SORT_OPTIONS,
   categoryLabel,
@@ -15,15 +14,18 @@ import WorkflowCard, { WorkflowCardSkeleton } from "./WorkflowCard";
 
 const priceOf = (a) => Number(a.final_price ?? a.price) || 0;
 
+const byNewest = (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+
 const SORTERS = {
+  featured: (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || byNewest(a, b),
   popular: (a, b) => (Number(b.sales_count) || 0) - (Number(a.sales_count) || 0),
-  newest: (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+  newest: byNewest,
   price_asc: (a, b) => priceOf(a) - priceOf(b),
   price_desc: (a, b) => priceOf(b) - priceOf(a),
 };
 
 const searchableText = (a) =>
-  [a.title, a.description, a.category, a.slug].filter(Boolean).join(" ").toLowerCase();
+  [a.title, a.description, a.category, a.slug, ...(a.integrations ?? [])].filter(Boolean).join(" ").toLowerCase();
 
 const chipSx = (active) => ({
   flexShrink: 0,
@@ -51,7 +53,7 @@ const ArticleHomePage = ({ search, onSearchChange }) => {
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [reloadKey, setReloadKey] = useState(0);
   const [category, setCategory] = useState(CATEGORY_ALL);
-  const [sort, setSort] = useState("popular");
+  const [sort, setSort] = useState("featured");
   const [visible, setVisible] = useState(WORKFLOW_PAGE_SIZE);
 
   const deferredSearch = useDeferredValue(search);
@@ -66,10 +68,10 @@ const ArticleHomePage = ({ search, onSearchChange }) => {
   useEffect(() => {
     let ignore = false;
     articleApi
-      .list({ status: STATUS.PUBLISHED, limit: WORKFLOW_FETCH_LIMIT })
-      .then((res) => {
+      .listAll({ status: STATUS.PUBLISHED })
+      .then((posts) => {
         if (ignore) return;
-        setArticles(Array.isArray(res?.posts) ? res.posts : []);
+        setArticles(posts);
         setStatus("ready");
       })
       .catch((error) => {

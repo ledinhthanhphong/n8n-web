@@ -9,10 +9,24 @@ const articleEndpoints = {
   generateSlug: "articles/generate-slug",
 };
 
+const MAX_PAGE_SIZE = 100;
+
 const articleApi = {
   list: (query = {}) => {
     const queryString = generateQueryString(query);
     return callApi("get", `${articleEndpoints.list}?${queryString}`);
+  },
+
+  /** Loads every page, because the API caps the size of a single one. */
+  listAll: async (query = {}) => {
+    const fetchPage = (page) => articleApi.list({ ...query, page, limit: MAX_PAGE_SIZE });
+    const first = await fetchPage(1);
+    const pageCount = Math.ceil(first.total / MAX_PAGE_SIZE);
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(pageCount - 1, 0) }, (_, index) => fetchPage(index + 2)),
+    );
+
+    return [first, ...rest].flatMap(({ posts }) => posts);
   },
 
   create: (data) => {

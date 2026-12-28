@@ -29,6 +29,9 @@ export const ORDER_STATUS = {
   CANCELLED: "cancelled",
 };
 
+// A buyer may still be paying for an order this recent.
+export const ORDER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 export const RESOURCE_TYPES = {
   DOCUMENTATION: "documentation",
   TOOL_SCRIPT: "tool_script",

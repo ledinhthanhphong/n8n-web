@@ -406,10 +406,10 @@ export const PURCHASEITEMS = [
 
 /* Home */
 export const WORKFLOW_PAGE_SIZE = 9;
-export const WORKFLOW_FETCH_LIMIT = 100;
 export const CATEGORY_ALL = "all";
 
 export const WORKFLOW_SORT_OPTIONS = [
+  { value: "featured", label: "Featured" },
   { value: "popular", label: "Most popular" },
   { value: "newest", label: "Newest" },
   { value: "price_asc", label: "Price: low to high" },
@@ -555,6 +555,7 @@ export const USER_PAGE_SIZE = 10;
 
 /* Articles */
 export const ARTICLE_PAGE_SIZE = 10;
+export const ARTICLE_MAX_INTEGRATIONS = 10;
 
 /* image and workflow are the saved URLs; the _file fields hold newly picked files. */
 export const ARTICLE_INITIAL_VALUES = {
@@ -566,6 +567,8 @@ export const ARTICLE_INITIAL_VALUES = {
   price: "",
   discount: "",
   node_count: "",
+  integrations: [],
+  requirements: "",
   status: STATUS.DRAFT,
   featured: false,
   image: "",

@@ -1,12 +1,24 @@
 import slugify from "slugify";
 
 import { CONSTANTS } from "../configs/constants.js";
-import { ARTICLE_SEARCH_FIELDS, ARTICLE_SORT, ARTICLE_STATUS } from "../configs/enum.js";
+import {
+  ARTICLE_SEARCH_FIELDS,
+  ARTICLE_SORT,
+  ARTICLE_STATUS,
+  ORDER_PAYMENT_WINDOW_MS,
+  ORDER_STATUS,
+} from "../configs/enum.js";
 import { logger } from "../configs/logger.js";
-import { messageInvalid, messageNotFound, messageRequired } from "../configs/messages.js";
+import {
+  messageArticle,
+  messageInvalid,
+  messageNotFound,
+  messageRequired,
+} from "../configs/messages.js";
 import { openai } from "../configs/openai.js";
 import Article from "../models/article.model.js";
 import Category from "../models/category.model.js";
+import Order from "../models/order.model.js";
 import { AppError } from "../utils/app-error.js";
 import { getFinalPrice, withPricing } from "../utils/price.util.js";
 import { applySearch, countByStatus } from "../utils/query.util.js";
@@ -75,6 +87,19 @@ const suggestSlug = async (title) => {
     return title;
   }
 };
+
+// Buyers download the workflow through the article, so it has to outlive its orders.
+const hasActiveOrders = (articleId) =>
+  Order.exists({
+    article: articleId,
+    $or: [
+      { status: ORDER_STATUS.PAID },
+      {
+        status: ORDER_STATUS.PENDING,
+        createdAt: { $gte: new Date(Date.now() - ORDER_PAYMENT_WINDOW_MS) },
+      },
+    ],
+  });
 
 const findPage = async ({ page, limit, search, ...conditions }, fields) => {
   const filter = applySearch(conditions, search, ARTICLE_SEARCH_FIELDS);
@@ -153,6 +178,8 @@ export const articleService = {
   },
 
   async remove(id) {
+    if (await hasActiveOrders(id)) throw AppError.conflict(messageArticle.HAS_ORDERS);
+
     return ensureFound(await Article.findByIdAndDelete(id).lean());
   },
 
@@ -161,7 +188,12 @@ export const articleService = {
   },
 
   async getCategories() {
-    return Article.distinct("category");
+    const [used, created] = await Promise.all([
+      Article.distinct("category"),
+      Category.distinct("name"),
+    ]);
+
+    return [...new Set([...used, ...created])].filter(Boolean).sort();
   },
 
   async createCategory(name, userId) {
