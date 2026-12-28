@@ -7,6 +7,7 @@ import BlogRelated from "../../components/blog/BlogRelated";
 import ResourceMessage from "../../components/resource/ResourceMessage";
 import { ROUTES } from "../../configs/routes";
 import useAsyncData from "../../hooks/useAsyncData";
+import usePageMeta from "../../hooks/usePageMeta";
 
 import blogApi from "../../api/blog.api";
 
@@ -14,6 +15,7 @@ const BlogDetailPage = () => {
   const { slug } = useParams();
   const fetchBlog = useCallback(async () => (await blogApi.getBySlug(slug)).data, [slug]);
   const { data: blog, error, loading, reload } = useAsyncData(fetchBlog);
+  usePageMeta(blog?.seo_title || blog?.title, blog?.seo_description || blog?.excerpt);
 
   const renderContent = () => {
     if (loading) {

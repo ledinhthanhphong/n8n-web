@@ -22,8 +22,9 @@ export const authUtils = {
 
       if (dispatch) dispatch(setUser());
       return false;
-    } catch {
-      if (dispatch) dispatch(setUser());
+    } catch (error) {
+      // Only a rejected token ends the session; an unreachable server must not log the user out.
+      if (dispatch) dispatch(setUser(error?.status === 401 ? null : {}));
       return false;
     }
   },

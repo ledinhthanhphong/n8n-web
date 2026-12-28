@@ -1,5 +1,4 @@
 import { Box, Toolbar } from "@mui/material";
-import React from "react";
 import { Outlet } from "react-router-dom";
 import TopbarAdmin from "../components/navigation/TopbarAdmin";
 

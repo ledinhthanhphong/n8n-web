@@ -17,6 +17,9 @@ const STATUS_FILTERS = {
   [USER_STATUS.INACTIVE]: { status: USER_STATUS.INACTIVE },
 };
 
+// Phones often capitalise the first letter of an email.
+const IGNORE_CASE = { locale: "en", strength: 2 };
+
 const ensureFound = (user) => {
   if (!user) throw AppError.notFound(messageUser.USER_DOES_NOT_EXIST);
   return user;
@@ -29,14 +32,23 @@ const ensureContactAvailable = async ({ email, phone }, excludedId) => {
   const existing = await User.findOne({
     $or: contacts,
     ...(excludedId && { _id: { $ne: excludedId } }),
-  }).select("email");
+  })
+    .collation(IGNORE_CASE)
+    .select("email");
   if (!existing) return;
 
   throw AppError.conflict(
-    existing.email === email
+    existing.email.toLowerCase() === email?.toLowerCase()
       ? messageUser.USER_EXISTED_WITH_EMAIL
       : messageUser.USER_EXISTED_WITH_PHONE,
   );
+};
+
+// An exact match wins, in case older accounts differ only in case.
+const findLoginAccount = async (email) => {
+  const find = () => User.findOne({ email }).select("+password +salt");
+
+  return (await find()) ?? find().collation(IGNORE_CASE);
 };
 
 const createCredentials = async (password) => {
@@ -60,7 +72,7 @@ export const userService = {
   },
 
   async login(email, password) {
-    const account = await User.findOne({ email }).select("+password +salt");
+    const account = await findLoginAccount(email);
 
     // The same answer for both cases does not reveal which emails are registered.
     if (!account || !(await verifyPassword(password, account.password, account.salt))) {
@@ -90,6 +102,9 @@ export const userService = {
 
   async ensureAdminExists() {
     if (await User.exists({ role: USER_ROLE.ADMIN })) return;
+    if (!CONSTANTS.ADMIN_PASSWORD) {
+      throw new Error("ADMIN_PASSWORD is required to create the first admin account");
+    }
 
     await User.create({
       ...(await createCredentials(CONSTANTS.ADMIN_PASSWORD)),

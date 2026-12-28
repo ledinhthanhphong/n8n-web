@@ -23,7 +23,9 @@ export const CONSTANTS = {
   JWT_EXPIRES_SIGNIN: "30d",
   /* DEFAULT ADMIN */
   ADMIN_EMAIL: env.ADMIN_EMAIL || "admin@example.com",
-  ADMIN_PASSWORD: env.ADMIN_PASSWORD || "admin@example.com",
+  // Production has no default, because this file is public to anyone with the source.
+  ADMIN_PASSWORD:
+    env.ADMIN_PASSWORD || (NODE_ENV === "production" ? undefined : "admin@example.com"),
   /* OPENAI */
   OPENAI_API_KEY: env.OPENAI_API_KEY,
   OPENAI_MODEL: "gpt-4.1-mini",

@@ -1,7 +1,7 @@
 import { CalendarDays, Clock3, Eye } from "lucide-react";
 
 import { formatDate } from "../../utils/blog-resource.util";
-import { getBlogDate, getReadingTime } from "../../utils/blog.util";
+import { getBlogDate } from "../../utils/blog.util";
 
 const BlogMeta = ({ blog, showViews = false }) => {
   const date = getBlogDate(blog);
@@ -14,7 +14,7 @@ const BlogMeta = ({ blog, showViews = false }) => {
       </span>
       <span>
         <Clock3 size={14} />
-        {getReadingTime(blog.content)} min read
+        {blog.reading_time} min read
       </span>
       {showViews && (
         <span>

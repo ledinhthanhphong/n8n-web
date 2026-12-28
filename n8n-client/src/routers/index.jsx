@@ -9,11 +9,12 @@ import AdminLayout from '../layout/AdminLayout.jsx';
 
 // Pages
 import HomePage from "../pages/HomePage.jsx";
+import ErrorPage from "../pages/bases/ErrorPage.jsx";
 import NotFoundPage from '../pages/bases/NotFoundPage.jsx';
-import LoginPage from '../pages/auth/LoginPage.jsx';
-import UserListPage from "../pages/user/UserListPage.jsx";
 import { APP_STATE, ROLES } from "../configs/constants.js";
 import Page from "../components/common/Page.jsx";
+import LoginPage from "../pages/auth/LoginPage.jsx";
+import UserListPage from "../pages/user/UserListPage.jsx";
 import RegisterPage from "../pages/auth/RegisterPage.jsx";
 import UserUpdatePage from "../pages/user/UserUpdatePage.jsx";
 import ArticleListPage from "../pages/article/ArticleListPage.jsx";
@@ -34,10 +35,10 @@ import AboutUsPage from "../pages/AboutUSPage.jsx";
 import AccountSettingsPage from "../pages/account/AccountSettingsPage.jsx";
 import ResourceDetailPage from "../pages/resource/ResourceDetailPage.jsx";
 
-
 const router = createBrowserRouter([
   {
     element: <AppLayout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         element: <MainLayout />,

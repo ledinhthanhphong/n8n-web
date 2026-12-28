@@ -6,6 +6,11 @@ import { emailField, paginationFields, requiredText, searchField } from "./base.
 
 const MIN_PASSWORD_LENGTH = 8;
 
+// Not trimmed: login compares the password exactly as it was typed.
+const newPassword = z
+  .string({ error: messageRequired("Password") })
+  .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+
 const status = z.enum(Object.values(USER_STATUS), messageInvalid("Status"));
 
 export const userLoginRequest = z.object({
@@ -16,7 +21,7 @@ export const userLoginRequest = z.object({
 export const userCreateRequest = z.object({
   full_name: requiredText("Full name"),
   email: emailField,
-  password: requiredText("Password"),
+  password: newPassword,
   phone: z.string().trim().optional(),
   profile_image: z.string().trim().optional(),
 });
@@ -50,9 +55,7 @@ export const userUpdateProfileRequest = z.object({
 export const userChangePassRequest = z
   .object({
     old_password: z.string().min(1, messageRequired("Current password")),
-    new_password: z
-      .string()
-      .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
+    new_password: newPassword,
     new_password_repeat: z.string(),
   })
   .refine((data) => data.new_password === data.new_password_repeat, {

@@ -68,7 +68,7 @@ const Footer = () => {
       setSnackbar({
         open: true,
         message:
-          error?.response?.data?.message ||
+          error?.message ||
           "Subscribe failed",
         severity: "error",
       });

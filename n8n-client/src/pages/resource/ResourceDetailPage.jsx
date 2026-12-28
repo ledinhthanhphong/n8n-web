@@ -8,6 +8,7 @@ import ResourceMessage from "../../components/resource/ResourceMessage";
 import ResourceSidebar from "../../components/resource/ResourceSidebar";
 import { ROUTES } from "../../configs/routes";
 import useAsyncData from "../../hooks/useAsyncData";
+import usePageMeta from "../../hooks/usePageMeta";
 
 import resourceApi from "../../api/resource.api";
 
@@ -15,6 +16,7 @@ const ResourceDetailPage = () => {
   const { slug } = useParams();
   const fetchResource = useCallback(async () => (await resourceApi.getBySlug(slug)).data, [slug]);
   const { data: resource, error, loading, reload } = useAsyncData(fetchResource);
+  usePageMeta(resource?.title, resource?.description);
 
   const renderContent = () => {
     if (loading) {

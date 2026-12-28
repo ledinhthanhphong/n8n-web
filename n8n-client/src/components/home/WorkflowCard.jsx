@@ -5,6 +5,7 @@ import { ArrowUpRight, Boxes, ShoppingBag, Workflow } from "lucide-react";
 
 import { BADGE_STYLES, COVER_HUES, categoryLabel } from "../../configs/constants";
 import { ROUTES_GEN } from "../../configs/routes";
+import { getOptimizedImage } from "../../utils/image.util";
 
 // Same seed always gives the same cover.
 const coverGradient = (seed = "") => {
@@ -81,7 +82,7 @@ const WorkflowCard = ({ article }) => {
           <Box
             component="img"
             className="wf-cover-img"
-            src={article.image}
+            src={getOptimizedImage(article.image, 800)}
             alt=""
             loading="lazy"
             decoding="async"

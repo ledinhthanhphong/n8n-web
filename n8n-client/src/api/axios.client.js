@@ -29,8 +29,13 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => response?.data ?? response,
   (error) => {
-    const err = error.response?.data ?? { message: "An unknown error occurred" };
-    return Promise.reject(err);
+    // A proxy error page is a string instead of an API error.
+    const { data, status } = error.response ?? {};
+    return Promise.reject({
+      message: "An unknown error occurred",
+      ...(typeof data === "object" && data),
+      status,
+    });
   }
 );
 
