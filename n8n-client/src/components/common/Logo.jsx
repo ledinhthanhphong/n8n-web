@@ -1,17 +1,17 @@
 import { Typography, Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { Shield } from "lucide-react";
 
 import { ROUTES } from "../../configs/routes";
 import StackRow from "./StackRow";
 import { COLORS } from "../common/Colors";
+import n8nLogo from "../../assets/n8n-logo.svg";
 
 const Logo = ({ onDark = false }) => {
   const navigate = useNavigate();
 
   return (
     <StackRow
-      gap={0.5}
+      gap={1}
       alignItems="center"
       sx={{
         cursor: "pointer",
@@ -31,12 +31,11 @@ const Logo = ({ onDark = false }) => {
       >
         <Box
           component="img"
-          src="https://n8n.io/favicon.ico"
+          src={n8nLogo}
           alt="n8n"
           sx={{
-            width: 35,
-            height: 35,
-            objectFit: "contain",
+            width: 44,
+            height: "auto",
           }}
         />
       </Box>
