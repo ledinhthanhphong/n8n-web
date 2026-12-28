@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link as RouterLink, NavLink } from "react-router-dom";
+import { Link as RouterLink, NavLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { AppBar, Avatar, Box, Button, ButtonBase, Drawer, IconButton } from "@mui/material";
 import { ChevronDown, Menu, X } from "lucide-react";
 
 import { ROUTES } from "../../configs/routes.js";
+import { ROLES } from "../../configs/constants.js";
 import menuConfigs from "../../configs/menu.js";
 import Logo from "../common/Logo.jsx";
 import MenuUser from "../menu/MenuUser";
@@ -110,7 +111,7 @@ const Topbar = ({ authReady = true }) => {
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={() => setAnchorEl(null)}
-                isAdmin={user.role === "admin"}
+                showAdminLink={user.role === ROLES.ADMIN}
                 onLogout={handleLogout}
               />
             </>
@@ -183,10 +184,13 @@ const Topbar = ({ authReady = true }) => {
 
 const NavItem = ({ item, onClick, showIcon = false }) => {
   const Icon = item.mainIcon;
+  const { pathname } = useLocation();
+  const onDetailPage = Boolean(item.detailPrefix) && pathname.startsWith(item.detailPrefix);
 
   return (
     <Box
       component={NavLink}
+      className={onDetailPage ? "active" : undefined}
       to={item.path}
       onClick={onClick}
       sx={{

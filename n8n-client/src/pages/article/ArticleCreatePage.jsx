@@ -12,16 +12,16 @@ const ArticleCreatePage = () => {
 
   const handleSubmit = async (payload) => {
     await articleApi.create(payload);
-    showSuccess("Article created successfully");
+    showSuccess("Workflow created successfully");
     navigate(ROUTES.ARTICLE.LIST);
   };
 
   return (
     <div className="admin-page">
-      <AdminHeader title="New article" />
+      <AdminHeader title="New workflow" />
       <ArticleForm
         initialValues={ARTICLE_INITIAL_VALUES}
-        submitLabel="Create article"
+        submitLabel="Create workflow"
         cancelTo={ROUTES.ARTICLE.LIST}
         onSubmit={handleSubmit}
       />

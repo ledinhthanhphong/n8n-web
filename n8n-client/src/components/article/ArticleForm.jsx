@@ -19,7 +19,7 @@ const ArticleForm = ({ initialValues, submitLabel, cancelTo, onSubmit }) => {
       try {
         await onSubmit(toArticlePayload(articleValidationSchema.cast(values)));
       } catch (error) {
-        showError(error?.message || "Failed to save article");
+        showError(error?.message || "Failed to save workflow");
       }
     },
   });

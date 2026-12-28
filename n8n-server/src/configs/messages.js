@@ -30,7 +30,7 @@ export const messageUser = {
 };
 
 export const messageArticle = {
-  HAS_ORDERS: "This article has orders. Unpublish it instead so that buyers keep their download",
+  HAS_ORDERS: "This workflow has orders. Unpublish it instead so that buyers keep their download",
 };
 
 export const BLOG_MESSAGES = {

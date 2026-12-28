@@ -3,8 +3,6 @@ import {
   Wrench,
   BookOpen,
   Newspaper,
-  Building,
-  Phone,
   Users,
   Info,
 } from "lucide-react";
@@ -12,11 +10,13 @@ import {
 import { ROUTES } from "./routes";
 import { APP_STATE, ROLES } from "./constants";
 
+// `detailPrefix` keeps an item active on detail pages that live under another path.
 const menuTop = [
   {
     mainTitle: "Workflows",
     mainIcon: Workflow,
     path: ROUTES.HOME,
+    detailPrefix: "/articles/",
   },
   {
     mainTitle: "Custom Built",
@@ -32,6 +32,7 @@ const menuTop = [
     mainTitle: "Blog",
     mainIcon: Newspaper,
     path: ROUTES.BLOG,
+    detailPrefix: "/blogs/",
   },
   {
     mainTitle: "About Us",
@@ -42,31 +43,31 @@ const menuTop = [
 
 const menuAdmin = [
   {
-    mainTitle: "USER",
-    mainIcon: Users,
-    appState: APP_STATE.USER,
-    path: ROUTES.USER.LIST,
-    roles: [ROLES.ADMIN],
-  },
-  {
-    mainTitle: "ARTICLE",
-    mainIcon: BookOpen,
+    mainTitle: "Workflows",
+    mainIcon: Workflow,
     appState: APP_STATE.ARTICLE,
     path: ROUTES.ARTICLE.LIST,
     roles: [ROLES.ADMIN],
   },
   {
-    mainTitle: "RESOURCES",
+    mainTitle: "Blog",
+    mainIcon: Newspaper,
+    appState: APP_STATE.BLOG,
+    path: ROUTES.BLOG_ADMIN.LIST,
+    roles: [ROLES.ADMIN],
+  },
+  {
+    mainTitle: "Resources",
     mainIcon: BookOpen,
     appState: APP_STATE.RESOURCES,
     path: ROUTES.RESOURCE.LIST,
     roles: [ROLES.ADMIN],
   },
   {
-    mainTitle: "BLOG",
-    mainIcon: BookOpen,
-    appState: APP_STATE.BLOG,
-    path: ROUTES.BLOG_ADMIN.LIST,
+    mainTitle: "Users",
+    mainIcon: Users,
+    appState: APP_STATE.USER,
+    path: ROUTES.USER.LIST,
     roles: [ROLES.ADMIN],
   },
 ];

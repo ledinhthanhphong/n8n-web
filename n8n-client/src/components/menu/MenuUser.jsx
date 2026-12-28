@@ -1,5 +1,5 @@
 import { ListItemIcon, Menu, MenuItem } from "@mui/material";
-import { LogOut, UserRoundCog, UsersRound } from "lucide-react";
+import { LayoutDashboard, LogOut, UserRoundCog } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { ROUTES } from "../../configs/routes";
@@ -11,7 +11,7 @@ const MenuUser = ({
   onClose,
   onAccountSettings,
   onLogout,
-  isAdmin = false,
+  showAdminLink = false,
 }) => {
   const navigate = useNavigate();
 
@@ -49,17 +49,17 @@ const MenuUser = ({
         },
       }}
     >
-      {isAdmin && (
+      {showAdminLink && (
         <MenuItem
           onClick={() => {
-            navigate(ROUTES.USER.LIST);
+            navigate(ROUTES.ARTICLE.LIST);
             onClose?.();
           }}
         >
           <ListItemIcon>
-            <UsersRound size={20} />
+            <LayoutDashboard size={20} />
           </ListItemIcon>
-          USER LIST
+          ADMIN PANEL
         </MenuItem>
       )}
 

@@ -1,8 +1,8 @@
-import { AppBar, Avatar, Box, IconButton, Stack, Toolbar, Typography } from "@mui/material";
-import { ChevronDown, TextAlignJustify } from "lucide-react";
+import { AppBar, Avatar, Box, Drawer, IconButton, Stack, Toolbar, Typography } from "@mui/material";
+import { ChevronDown, TextAlignJustify, X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import menuConfigs from "../../configs/menu";
 import { ROUTES } from "../../configs/routes";
@@ -14,13 +14,18 @@ import MenuUser from "../menu/MenuUser";
 
 import { setAppStateChild } from "../../store/slices/app-state.slice";
 import { setUser } from "../../store/slices/user.slice";
+import { roleUtils } from "../../utils/auth.util";
 
-const TopBarDashboard = ({ onOpenMobileMenu }) => {
+const TopBarDashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
   const [anchorEl, setAnchorEl] = useState(null);
 
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuItems = menuConfigs.menuAdminBar.filter(({ roles }) => roleUtils.isAvailable(roles, user?.role));
+
+  const closeDrawer = () => setDrawerOpen(false);
   const openMenu = (event) => setAnchorEl(event.currentTarget);
   const closeMenu = () => setAnchorEl(null);
 
@@ -55,12 +60,15 @@ const TopBarDashboard = ({ onOpenMobileMenu }) => {
         }}
       >
         <StackRow gap={2} alignItems="center">
-          <IconButton
-            onClick={onOpenMobileMenu}
-            sx={{ display: { xs: "inline-flex", lg: "none" }, p: 0 }}
-          >
-            <TextAlignJustify />
-          </IconButton>
+          {menuItems.length > 0 && (
+            <IconButton
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              sx={{ display: { xs: "inline-flex", lg: "none" }, p: 0 }}
+            >
+              <TextAlignJustify />
+            </IconButton>
+          )}
           <Logo />
         </StackRow>
 
@@ -83,8 +91,8 @@ const TopBarDashboard = ({ onOpenMobileMenu }) => {
               display: { xs: "none", lg: "flex" },
             }}
           >
-            {menuConfigs.menuAdminBar.map((item, index) => (
-              <MenuTopItem key={index} item={item} />
+            {menuItems.map((item) => (
+              <MenuTopItem key={item.path} item={item} />
             ))}
           </Stack>
 
@@ -128,12 +136,25 @@ const TopBarDashboard = ({ onOpenMobileMenu }) => {
                 onClose={closeMenu}
                 onAccountSettings={handleAccountSettings}
                 onLogout={handleLogout}
-                isAdmin={user?.role === "admin"}
               />
             </Box>
           )}
         </Box>
       </Toolbar>
+
+      <Drawer open={drawerOpen} onClose={closeDrawer}>
+        <nav className="admin-nav" aria-label="Admin">
+          <button type="button" className="admin-icon-btn" aria-label="Close menu" onClick={closeDrawer}>
+            <X size={20} />
+          </button>
+          {menuItems.map((item) => (
+            <NavLink key={item.path} to={item.path} className="admin-nav__link" onClick={closeDrawer}>
+              <item.mainIcon size={18} aria-hidden />
+              {item.mainTitle}
+            </NavLink>
+          ))}
+        </nav>
+      </Drawer>
     </AppBar >
   );
 };

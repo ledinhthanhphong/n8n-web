@@ -52,7 +52,7 @@ const ArticleListPage = () => {
 
     try {
       await articleApi.remove(deleteArticle._id);
-      showSuccess("Article deleted successfully");
+      showSuccess("Workflow deleted successfully");
 
       // Deleting the only row of the last page would leave an empty page behind.
       if (articles?.length === 1 && page > 1) setPage(page - 1);
@@ -67,10 +67,10 @@ const ArticleListPage = () => {
 
   return (
     <div className="admin-page">
-      <AdminHeader title="Articles">
+      <AdminHeader title="Workflows">
         <Link to={ROUTES.ARTICLE.CREATE} className="admin-btn admin-btn--primary">
           <Plus size={17} />
-          New article
+          New workflow
         </Link>
       </AdminHeader>
 
@@ -86,7 +86,7 @@ const ArticleListPage = () => {
         />
 
         {error && (
-          <AdminMessage icon={CircleAlert} title="Unable to load articles" text={error.message}>
+          <AdminMessage icon={CircleAlert} title="Unable to load workflows" text={error.message}>
             <button type="button" className="admin-btn" onClick={reload}>
               Try again
             </button>
@@ -96,8 +96,8 @@ const ArticleListPage = () => {
         {!error && isEmpty && (
           <AdminMessage
             icon={Workflow}
-            title="No articles found"
-            text={hasFilters ? "No article matches these filters." : "Create your first workflow to start selling."}
+            title="No workflows found"
+            text={hasFilters ? "No workflow matches these filters." : "Create your first workflow to start selling."}
           >
             {hasFilters && (
               <button type="button" className="admin-btn" onClick={clearFilters}>
@@ -115,7 +115,7 @@ const ArticleListPage = () => {
       )}
 
       <DialogDeleteAlert
-        title="Delete article"
+        title="Delete workflow"
         description={`Delete ${deleteArticle?.title}? This cannot be undone.`}
         open={confirming}
         onClose={() => setConfirming(false)}

@@ -21,13 +21,13 @@ const ArticleUpdatePage = () => {
 
   useEffect(() => {
     if (!error) return;
-    showError(error.message || "Unable to load this article");
+    showError(error.message || "Unable to load this workflow");
     navigate(ROUTES.ARTICLE.LIST, { replace: true });
   }, [error, navigate]);
 
   const handleSubmit = async (payload) => {
     await articleApi.update(id, payload);
-    showSuccess("Article updated successfully");
+    showSuccess("Workflow updated successfully");
     navigate(listPath);
   };
 
@@ -35,7 +35,7 @@ const ArticleUpdatePage = () => {
 
   return (
     <div className="admin-page">
-      <AdminHeader title="Edit article" text={initialValues.title} />
+      <AdminHeader title="Edit workflow" text={initialValues.title} />
       <ArticleForm
         key={id}
         initialValues={initialValues}
